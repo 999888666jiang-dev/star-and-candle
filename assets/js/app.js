@@ -1525,6 +1525,8 @@
       ),
       mobileBar
     ]);
+    /* ≤1024px 时页脚需要为底部固定保存条让出空间（见 app.css .has-reading-bar） */
+    document.body.classList.add("has-reading-bar");
     append(app, article);
   }
 
@@ -1541,7 +1543,7 @@
       placeholder: copy.keyPlaceholder
     });
     keyInput.value = AI.getKey();
-    var startButton = el("button", { class: "btn btn--primary", type: "button", text: copy.start, disabled: true });
+    var startButton = el("button", { class: "btn btn--secondary", type: "button", text: copy.start, disabled: true });
     var clearButton = el("button", { class: "btn btn--ghost", type: "button", text: copy.clear });
     var body = el("div", { class: "ai-panel__body", hidden: true });
 
@@ -1769,6 +1771,8 @@
     var night = path === "/ritual" || path === "/reveal";
     document.documentElement.setAttribute("data-mode", night ? "night" : "candle");
     document.body.classList.toggle("is-ceremony", night);
+    /* 阅读页底部固定保存条只在本次渲染中按需加回（见 renderReading） */
+    document.body.classList.remove("has-reading-bar");
   }
 
   function renderCurrent(isBoot) {
@@ -1826,6 +1830,9 @@
     setTitle(path);
 
     if (path === "/ritual" || path === "/reveal") {
+      /* 仪式 / 揭示可能比视口高（小高度桌面、移动端）：从长页切进来时先回到顶部，
+         保证「洗牌 / 跳过」与主 CTA 首屏可见 */
+      window.scrollTo(0, 0);
       var focusTarget = app.querySelector(".ritual-cta, .reveal__skip, .reveal__cta");
       if (focusTarget) focusTarget.focus({ preventScroll: true });
       return;

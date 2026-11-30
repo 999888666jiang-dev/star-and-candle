@@ -278,6 +278,14 @@ textarea {
   background-color: var(--color-canvas-soft);
 }
 
+/* 次要按钮的禁用态保持描边样式，避免与主按钮的浅 Ember 底混淆（AI 面板「开始解析」） */
+.btn--secondary:disabled,
+.btn--secondary[aria-disabled="true"] {
+  background-color: transparent;
+  border-color: var(--color-hairline);
+  color: var(--color-ink-mute);
+}
+
 .btn--ghost {
   min-height: 40px;
   padding: var(--space-sm) var(--space-md);
@@ -1948,8 +1956,9 @@ textarea {
 .ritual {
   display: flex;
   flex-direction: column;
-  height: 100dvh;
-  overflow: hidden;
+  min-height: 100dvh;
+  height: auto;
+  overflow-y: auto;
 }
 
 .ceremony__bar {
@@ -2285,9 +2294,12 @@ textarea {
   flex: 0 0 auto;
 }
 
-.reveal[data-count="2"] .reveal-card,
-.reveal[data-count="3"] .reveal-card {
+.reveal[data-count="2"] .reveal-card {
   width: calc(min(40vh, 360px) / 1.72);
+}
+
+.reveal[data-count="3"] .reveal-card {
+  width: calc(min(46vh, 414px) / 1.72);
 }
 
 .reveal[data-count="4"] .reveal-card,
@@ -2438,6 +2450,22 @@ textarea {
   }
 }
 
+/* 小高度桌面（1440×900 / 1440×800）：压缩仪式纵向节奏，保证「洗牌」CTA 首屏完整可见 */
+@media (min-width: 769px) and (max-height: 950px) {
+  .ritual__deck {
+    width: min(260px, 36vh);
+  }
+
+  .ritual__drawn {
+    min-height: 0;
+  }
+
+  .ritual__stage {
+    gap: var(--space-lg);
+    padding-block: var(--space-lg);
+  }
+}
+
 /* ---------- 响应式 ---------- */
 @media (max-width: 1024px) {
   .hero {
@@ -2512,6 +2540,17 @@ textarea {
     padding-bottom: var(--space-6xl);
   }
 
+  /* 阅读页底部固定保存条：给页脚补等高安全距离，滚到底时版权与最后一段不被压住 */
+  body.has-reading-bar .site-footer {
+    padding-bottom: calc(var(--space-6xl) + 1px + env(safe-area-inset-bottom));
+  }
+
+  /* main 与页脚默认同为 z-index:1，页脚在文档中靠后会盖住 fixed 保存条；
+     阅读页把 main 提到页脚之上，保证滚到底时保存条仍可见、页脚内容在其上方 */
+  body.has-reading-bar main {
+    z-index: 2;
+  }
+
   .card-detail__layout {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-2xl);
@@ -2526,7 +2565,7 @@ textarea {
   }
 
   .reveal__cards {
-    justify-content: flex-start;
+    justify-content: center;
     gap: var(--space-xl);
     overflow-x: auto;
     padding-inline: var(--space-xl);
@@ -2535,10 +2574,13 @@ textarea {
 
   .reveal-card,
   .reveal[data-count="2"] .reveal-card,
-  .reveal[data-count="3"] .reveal-card,
   .reveal[data-count="4"] .reveal-card,
   .reveal[data-count="5"] .reveal-card {
     width: min(28vw, 108px);
+  }
+
+  .reveal[data-count="3"] .reveal-card {
+    width: min(28vw, 180px);
   }
 
   .reveal__wait {
@@ -2701,6 +2743,18 @@ textarea {
   .ritual__guide {
     font-size: var(--text-body);
     line-height: var(--leading-body);
+  }
+
+  .reveal__cards {
+    justify-content: flex-start;
+  }
+
+  .reveal-card,
+  .reveal[data-count="2"] .reveal-card,
+  .reveal[data-count="3"] .reveal-card,
+  .reveal[data-count="4"] .reveal-card,
+  .reveal[data-count="5"] .reveal-card {
+    width: min(28vw, 108px);
   }
 
   .reveal__stage {
