@@ -1,0 +1,61 @@
+/* ============================================================
+   星烛 Star & Candle · 本地字体 assets/fonts.css
+   版本 1.0.0 ｜ 2026-12-01
+   ------------------------------------------------------------------
+   来源：Google Fonts 提供的 Fraunces / Inter 可变字体（本地自托管）。
+   许可：SIL Open Font License 1.1（可商用）。许可全文见同目录
+         OFL-Fraunces.txt / OFL-Inter.txt。
+   子集：仅 latin（unicode-range 与 Google Fonts latin 子集一致）；
+         中文不加载 Web 字体，由 tokens.css 的宋体/黑体系统栈承担。
+   格式：woff2 可变字体。两枚文件均含 fvar/gvar（wght、opsz 轴）：
+         - Fraunces 用于 600 字重（display / title / heading）
+         - Inter 用于 400 / 500 / 600 字重（正文与操作面）
+         @font-face 只声明站内允许的字重，避免无关字重参与匹配。
+   用法：<link rel="stylesheet" href="assets/fonts/fonts.css">
+         与 tokens.css 同时引入即可；font-family 名（Fraunces / Inter）
+         与 tokens.css 中 --font-serif / --font-sans 的首选名一致。
+   ============================================================ */
+
+@font-face {
+  font-family: "Fraunces";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("./fraunces-latin-var.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./inter-latin-var.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("./inter-latin-var.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("./inter-latin-var.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}

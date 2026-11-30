@@ -1,0 +1,195 @@
+/* ============================================================
+   星烛 Star & Candle · 语义变量层
+   版本 0.1.0
+   用法：
+   - 烛下页面：<html data-mode="candle">
+   - 星野页面：<html data-mode="night">
+   - 页面内组件只允许使用 --color-* / --text-* / --space-* /
+     --radius-* / --shadow-* / --motion-* 语义变量，不得写裸值。
+   - 黄铜 --color-brass 只允许用于 1px 线与牌框刻线（不透明度 ≤28%）。
+   ============================================================ */
+
+:root {
+  color-scheme: light;
+
+  /* ---------- 品牌与强调（唯一功能强调色） ---------- */
+  --color-primary: #b24e2e;          /* 烛焰 Ember：主 CTA / 选中 / 焦点 / 进度 */
+  --color-primary-hover: #9c4426;
+  --color-primary-press: #7f361d;
+  --color-primary-soft: #f0dcd1;
+  --color-primary-ink: #8f3b22;      /* 纸面上的彩色文字 */
+  --color-on-primary: #fff9f2;
+  --color-brass: #c9a46b;            /* 材质线，非语义色 */
+  --color-focus-ring: rgba(178, 78, 46, 0.28);
+
+  /* ---------- 表面 ---------- */
+  --color-canvas: #f6f1e6;
+  --color-canvas-soft: #efe8da;
+  --color-surface-card: #fbf7ee;
+  --color-surface-raised: #fffdf7;
+  --color-hairline: #ded5c4;
+  --color-hairline-strong: #c9bea9;
+
+  /* ---------- 文字 ---------- */
+  --color-ink: #1b1813;
+  --color-ink-secondary: #4a443a;
+  --color-ink-mute: #6e675a;
+
+  /* ---------- 语义（必须独立于强调色） ---------- */
+  --color-success: #4e6b4b;
+  --color-warning: #875a16;
+  --color-error: #8e3340;
+  --color-info: #4b6079;
+
+  /* ---------- 烛光池（页面唯一渐变） ---------- */
+  --lamp-pool: radial-gradient(120% 80% at 50% 0%, rgba(232, 196, 150, 0.14), transparent 62%);
+  --lamp-vignette: radial-gradient(140% 100% at 50% 30%, transparent 55%, rgba(27, 24, 19, 0.05));
+
+  /* ---------- 字体 ---------- */
+  --font-serif: Fraunces, "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", ui-serif, serif;
+  --font-sans: Inter, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+
+  /* ---------- 字号 / 行高 / 字距（7 档封顶） ---------- */
+  --text-display: clamp(40px, 5.2vw, 64px);
+  --text-title: 32px;
+  --text-heading: 22px;
+  --text-body-lg: 18px;
+  --text-body: 16px;
+  --text-label: 14px;
+  --text-micro: 12px;
+
+  --leading-display: 1.06;
+  --leading-title: 1.2;
+  --leading-heading: 1.35;
+  --leading-body-lg: 1.75;
+  --leading-body: 1.7;
+  --leading-label: 1.4;
+  --leading-micro: 1.5;
+
+  --tracking-display: -0.01em;       /* 仅拉丁字形生效，中文保持 0 */
+  --tracking-none: 0;
+  --tracking-cap: 0.08em;            /* 拉丁大写小字 */
+
+  /* ---------- 间距（4 的倍数） ---------- */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 24px;
+  --space-2xl: 32px;
+  --space-3xl: 48px;
+  --space-4xl: 64px;
+  --space-5xl: 96px;
+  --space-6xl: 128px;
+
+  /* ---------- 圆角（单套系统） ---------- */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-pill: 9999px;
+  --radius-circle: 50%;
+
+  /* ---------- 阴影（≤4 层；夜面不用） ---------- */
+  --shadow-1: 0 1px 2px rgba(27, 24, 19, 0.06);
+  --shadow-2: 0 8px 24px rgba(27, 24, 19, 0.08);
+  --shadow-3: 0 20px 56px rgba(27, 24, 19, 0.14);
+  --shadow-night-active: 0 0 0 1px rgba(224, 138, 99, 0.35), 0 0 32px rgba(224, 138, 99, 0.12);
+
+  /* ---------- 动效 ---------- */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-linear: linear;
+  --duration-instant: 100ms;
+  --duration-fast: 160ms;
+  --duration-base: 220ms;
+  --duration-slow: 320ms;      /* 调光转场 / 页面转场 */
+  --duration-reveal: 640ms;    /* 翻牌 */
+  --duration-breath: 1200ms;   /* 定的停顿 */
+
+  /* ---------- 布局 ---------- */
+  --container: 1200px;
+  --container-reading: 720px;
+  --container-narrow: 480px;
+  --gutter: 24px;
+  --page-pad: 32px;
+  --nav-height: 64px;
+  --tap-min: 44px;
+
+  /* ---------- 层级 ---------- */
+  --z-base: 0;
+  --z-sticky: 10;
+  --z-dropdown: 100;
+  --z-overlay: 500;
+  --z-modal: 1000;
+  --z-toast: 2000;
+}
+
+/* ============================================================
+   星野模式（仪式 / 揭示）
+   只覆盖语义层，字号 / 间距 / 圆角与烛下完全共用。
+   ============================================================ */
+[data-mode="night"] {
+  color-scheme: dark;
+
+  --color-primary: #e08a63;
+  --color-primary-hover: #e89a76;
+  --color-primary-press: #d47a52;
+  --color-primary-soft: rgba(224, 138, 99, 0.14);
+  --color-primary-ink: #e08a63;
+  --color-on-primary: #1b140f;
+  --color-focus-ring: rgba(224, 138, 99, 0.32);
+
+  --color-canvas: #0b0d11;
+  --color-canvas-soft: #10131a;
+  --color-surface-card: #12151c;
+  --color-surface-raised: #1a1e26;
+  --color-hairline: #262b35;
+  --color-hairline-strong: #343b48;
+
+  --color-ink: #f4efe3;
+  --color-ink-secondary: #b9b3a6;
+  --color-ink-mute: #8a8579;
+
+  --lamp-pool: radial-gradient(120% 80% at 50% 0%, rgba(113, 112, 255, 0.06), transparent 62%);
+  --lamp-vignette: radial-gradient(140% 100% at 50% 30%, transparent 50%, rgba(0, 0, 0, 0.32));
+
+  --shadow-1: none;
+  --shadow-2: none;
+  --shadow-3: none;
+}
+
+/* ============================================================
+   基础可用性（不是组件代码，是变量的兜底）
+   ============================================================ */
+:where(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--color-focus-ring);
+}
+
+::selection {
+  background: var(--color-primary-soft);
+  color: var(--color-ink);
+}
+
+/* 数字对齐：日期、次数、牌序、进度 */
+.tabular-nums { font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-instant: 0.01ms;
+    --duration-fast: 0.01ms;
+    --duration-base: 0.01ms;
+    --duration-slow: 0.01ms;
+    --duration-reveal: 0.01ms;
+    --duration-breath: 0.01ms;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

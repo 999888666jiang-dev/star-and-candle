@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN" data-mode="candle">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>星烛 · 把问题交给星，把答案留给自己</title>
+  <meta name="description" content="星烛是一间给成年人自我对话的阅览室：写下问题、抽一张塔罗、读一份不吓人的解读。牌面来自 1909 年公版韦特塔罗。">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f6f1e6">
+  <link rel="icon" href="data:,">
+  <link rel="preload" href="assets/fonts/fraunces-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/fonts/fonts.css">
+  <link rel="stylesheet" href="assets/styles/tokens.css">
+  <link rel="stylesheet" href="assets/styles/app.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <div class="lamp" aria-hidden="true"></div>
+
+  <header class="site-nav" id="site-nav">
+    <div class="nav-inner container">
+      <a class="wordmark" href="#/" aria-label="星烛，回到首页">星烛</a>
+      <nav class="nav-links" aria-label="主导航">
+        <a class="nav-link" href="#/cards" data-nav="cards">牌库</a>
+        <a class="nav-link" href="#/method" data-nav="method">方法与边界</a>
+        <a class="nav-link" href="#/journal" data-nav="journal">我的记录</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn--secondary nav-cta" href="#/ask">开始抽牌</a>
+        <button class="btn btn--icon nav-toggle" type="button" id="nav-toggle"
+                aria-expanded="false" aria-controls="mobile-drawer" aria-label="打开菜单">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <line x1="4" x2="20" y1="6" y2="6"></line>
+            <line x1="4" x2="20" y1="12" y2="12"></line>
+            <line x1="4" x2="20" y1="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="drawer" id="mobile-drawer" hidden>
+    <div class="drawer__backdrop" data-drawer-close></div>
+    <div class="drawer__panel" role="dialog" aria-modal="true" aria-label="菜单">
+      <div class="drawer__head">
+        <span class="wordmark">星烛</span>
+        <button class="btn btn--icon" type="button" id="drawer-close" aria-label="关闭菜单">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M18 6 6 18"></path>
+            <path d="m6 6 12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <nav class="drawer__nav" aria-label="移动端导航">
+        <a class="drawer__link" href="#/cards">牌库</a>
+        <a class="drawer__link" href="#/method">方法与边界</a>
+        <a class="drawer__link" href="#/journal">我的记录</a>
+        <a class="drawer__link" href="#/privacy">隐私</a>
+      </nav>
+      <a class="btn btn--primary drawer__cta" href="#/ask">开始抽牌</a>
+      <p class="drawer__safety">仅供自我反思与娱乐，不构成医疗、法律、财务或心理建议。</p>
+    </div>
+  </div>
+
+  <main id="main" tabindex="-1">
+    <div id="app"></div>
+    <noscript>
+      <div class="container container--reading section">
+        <p class="lede">星烛需要开启 JavaScript 才能运行。你的问题不会因此被上传，开启后就可以正常使用。</p>
+      </div>
+    </noscript>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-col">
+        <h2 class="footer-title">产品</h2>
+        <a class="footer-link" href="#/ask">开始抽牌</a>
+        <a class="footer-link" href="#/cards">牌库</a>
+        <a class="footer-link" href="#/journal">我的记录</a>
+      </div>
+      <div class="footer-col">
+        <h2 class="footer-title">说明</h2>
+        <a class="footer-link" href="#/method">方法与边界</a>
+        <a class="footer-link" href="#/privacy">隐私</a>
+        <a class="footer-link" href="#/method">常见问题</a>
+      </div>
+      <div class="footer-col footer-col--wide">
+        <h2 class="footer-title">声明</h2>
+        <p class="footer-text" id="footer-disclosure"></p>
+        <p class="footer-text">仅供自我反思与娱乐，不构成医疗、法律、财务或心理建议。塔罗不能替代专业意见。</p>
+      </div>
+      <div class="footer-col">
+        <h2 class="footer-title">版权</h2>
+        <p class="footer-text">牌面为 1909 年公版韦特塔罗（RWS），牌背为星烛自绘。</p>
+        <p class="footer-text" id="footer-year">© 星烛</p>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>把问题交给星，把答案留给自己。</span>
+      <span class="footer-meta">本页不收集问题原文，不做第三方追踪。</span>
+    </div>
+  </footer>
+
+  <div class="sr-only" id="live-region" aria-live="polite"></div>
+
+  <script src="assets/data/copy.js"></script>
+  <script src="assets/data/cards.js"></script>
+  <script src="assets/data/spreads.js"></script>
+  <script src="assets/js/engine.js"></script>
+  <script src="assets/js/ai.js"></script>
+  <script src="assets/js/ceremony.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

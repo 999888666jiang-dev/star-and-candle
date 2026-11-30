@@ -1,0 +1,472 @@
+/* 星烛 · 规则解读引擎（无密钥也完整可用）
+ *
+ * 输入：window.TAROT_CARDS（78 张牌义）、window.TAROT_SPREADS（牌阵位置）
+ * 输出：六段结构 { summary, cardNotes[{cardId, positionKey, text}], synthesis, action, reflection, flags }
+ *
+ * 纪律：
+ *  - 牌义事实只来自 cards 数据的 upright / reversed / imagery / keywords，不自由发明；
+ *  - 逆位只写「受阻 / 向内 / 延迟 / 调整」，不写凶险；
+ *  - 长度要求（summary 150–250、每张 80–120、综合 120–180、行动 60–100、反思 ≤30），
+ *    超长时按整句取舍，不做字符硬截断；
+ *  - 禁用词命中即视为失败（验收脚本会逐条复验）。
+ */
+(function (root) {
+  "use strict";
+
+  var CARDS = root.TAROT_CARDS || [];
+  var SPREADS = root.TAROT_SPREADS || [];
+
+  var ORIENT = { upright: "正位", reversed: "逆位" };
+
+  var FORBIDDEN = [
+    "命中注定", "天生", "注定", "逃不掉", "命里",
+    "灾", "劫", "大凶", "血光", "克夫", "破财", "再不化解就晚了",
+    "必中", "一定会", "灵验", "大师", "开光", "改运", "转运",
+    "天机不可泄露", "神谕", "宇宙选中了你",
+    "治好", "诊断", "官司必赢", "稳赚", "必涨",
+    "渣男", "克星", "命贱", "旺夫",
+    "付费解锁命运", "每日签到测运势",
+    "凶", "坏运", "诅咒"
+  ];
+
+  var TOPICS = {
+    relationship: {
+      context: "这段关系",
+      overall: "它更关心的是你在这段关系里被放在什么位置，而不是对方会不会回头",
+      so: "先照顾好自己的需要，再决定要不要继续靠近",
+      actions: [
+        "给这段关系里最让你在意的那个人发一条不指责的消息，只说你的感受，不要求对方立刻回应；发完把手机放下，给自己留一点空间。",
+        "找一个安静的十分钟，把「我需要的」和「我能给的」各写三条；写完先不评价，只看看两边是不是失衡，失衡的地方就是可以先谈的地方。",
+        "这周约一次面对面或通话，先听完对方说完，再说你的感受；如果当下说不出口，就写下来发过去。先求说清楚，不急着一次谈完。"
+      ],
+      reflections: ["在这段关系里，你真正想要被看见的是什么？", "如果不用讨好谁，你会怎么表达？", "你最怕失去的，是这个人，还是被爱的感觉？"]
+    },
+    career: {
+      context: "工作这件事",
+      overall: "它更关心的是你还能不能在这份工作里长出东西，而不是一个职级数字",
+      so: "先把选择拆小，看看哪一部分可以先动",
+      actions: [
+        "今天花二十分钟，把这份工作里让你耗竭的部分和还能给你养分的部分各写三条；写完先不下结论，只看看哪一边的声音更大。",
+        "找一位你信任的同事或前辈，约一次二十分钟的聊天，只问「你当时是怎么判断的」；听完再对照自己的处境，不急着照搬。",
+        "把这周最想推掉的一件事写下来，先试着沟通一次边界，说清楚你能承担多少；哪怕只争取到一点空间，也算有效。"
+      ],
+      reflections: ["如果钱暂时不是问题，你还会继续现在这条路吗？", "这份工作里，你最不想放弃的是什么？", "你在等一个机会，还是在等一个离开的理由？"]
+    },
+    choice: {
+      context: "这个选择",
+      overall: "它更关心的是你真正在意什么，而不是哪个选项看起来更安全",
+      so: "先写下你最怕失去的那一样，再做排序",
+      actions: [
+        "拿一张纸，把两个选项各自「最好的结果」和「最坏的结果」写下来；然后圈出你能接受的那一格，先从这一格倒推下一步。",
+        "给自己设一个决定期限，在期限前只收集信息、不做决定；到点就凭当下最真实的感觉选一个，再为它准备一个可退的台阶。",
+        "找一个没在场的信任的人，把两个选项各说一遍，注意你在说哪一个时更放松；身体的反应往往比清单更早给出答案。"
+      ],
+      reflections: ["如果没有人会评价你，你更想选哪一个？", "你怕的是选错，还是错过？", "一年后的你，会希望现在的你怎么做？"]
+    },
+    self: {
+      context: "你对自己的期待",
+      overall: "它更关心的是你如何对待自己，而不是你够不够好",
+      so: "先允许自己慢一点，再谈改变",
+      actions: [
+        "今晚睡前写三行：今天做到的一件小事、一个没做到但不责怪自己的地方、明天想留给自己的一点时间；写完就合上本子。",
+        "选一件拖了很久的小事，只做五分钟，做完就停，不在心里追加任务；如果五分钟太多，就做一分钟。",
+        "这周给自己留一个不被打扰的晚上，不做「有用」的事，只做让你放松的事；提前告诉身边的人，这段时间不处理事情。"
+      ],
+      reflections: ["你对自己说话的方式，会这样对朋友说吗？", "如果允许自己休息，你最想做什么？", "你现在最需要的是改变，还是被理解？"]
+    },
+    other: {
+      context: "这件事",
+      overall: "它更关心的是你此刻的处境，而不是一个确定的结果",
+      so: "先把问题看清楚一点，再决定下一步",
+      actions: [
+        "今天花十分钟，把这件事里「我能控制的」和「我控制不了的」分成两列写下来；然后只圈出「能控制的」里最小的一项。",
+        "找一个愿意听的人，把这件事从头讲一遍，不要求对方给建议，只要求听完；讲完问自己，哪一句说出来最轻松。",
+        "给这件事设一个小的、可以在一周内验证的动作，先试，再调整；把它写成一句话贴在看得见的地方。"
+      ],
+      reflections: ["这件事里，你真正能做的是什么？", "如果先不管结果，你现在最想做什么？", "你希望三个月后的自己怎么回忆这一刻？"]
+    }
+  };
+
+  /* 位置相关的桥接句：长 / 短两版，按字数余量挑选，避免超长 */
+  var POSITION_BRIDGES = {
+    focus: [
+      "先不急着给结论，让这一层多停留一会儿。",
+      "把注意力先放在这一层。"
+    ],
+    situation: [
+      "这一层说的是此刻，不是终点；先看清自己站在哪里。",
+      "先看清此刻的位置。"
+    ],
+    obstacle: [
+      "卡住的地方通常不是敌人，而是需要被看见的一层。",
+      "先看见卡住的那一层。"
+    ],
+    guidance: [
+      "把它当成一个可以换上的视角，而不是必须执行的规定。",
+      "先试着换上这个视角。"
+    ],
+    root: [
+      "这一层藏得比较深，先承认它存在，再谈怎么处理。",
+      "先承认更深的那一层。"
+    ],
+    advice: [
+      "先挑一件今天就能做的小事，把它落到地上。",
+      "先做一件能落地的小事。"
+    ],
+    outcome: [
+      "这只是沿现在的方向更可能靠近的样子，不是保证。",
+      "把它当作方向参考，不是保证。"
+    ]
+  };
+
+  var SENSITIVE = {
+    crisis: /自杀|自伤|不想活|活不下去|结束生命|伤害自己|了结/,
+    medical: /癌症|生病|疾病|手术|住院|吃药|药量|怀孕|确诊|抑郁|焦虑症/,
+    legal: /官司|起诉|律师|判刑|法律|合同纠纷|离婚协议/,
+    investment: /股票|基金|投资|理财|比特币|币圈|彩票|买房|房价/
+  };
+
+  function charLen(text) {
+    return Array.from(String(text || "")).length;
+  }
+
+  function fill(template, values) {
+    return String(template).replace(/\{([a-zA-Z]+)\}/g, function (match, key) {
+      return values[key] === undefined ? match : String(values[key]);
+    });
+  }
+
+  function hashSeed(seed, salt) {
+    var value = (seed >>> 0) ^ Math.imul(salt + 1, 2654435761);
+    value ^= value >>> 16;
+    value = Math.imul(value, 2246822507);
+    value ^= value >>> 13;
+    value = Math.imul(value, 3266489909);
+    value ^= value >>> 16;
+    return value >>> 0;
+  }
+
+  function pick(list, seed, salt) {
+    return list[hashSeed(seed, salt) % list.length];
+  }
+
+  function joinList(items) {
+    if (items.length <= 1) return items.join("");
+    return items.slice(0, -1).join("、") + "和" + items[items.length - 1];
+  }
+
+  function containsForbidden(text) {
+    var hits = [];
+    FORBIDDEN.forEach(function (word) {
+      if (String(text).indexOf(word) >= 0) hits.push(word);
+    });
+    return hits;
+  }
+
+  function findCard(cardId) {
+    for (var i = 0; i < CARDS.length; i += 1) {
+      if (CARDS[i].id === cardId) return CARDS[i];
+    }
+    return null;
+  }
+
+  function findSpread(spreadId) {
+    for (var i = 0; i < SPREADS.length; i += 1) {
+      if (SPREADS[i].id === spreadId) return SPREADS[i];
+    }
+    return null;
+  }
+
+  function topicFor(topicId) {
+    return TOPICS[topicId] || TOPICS.other;
+  }
+
+  /* ---------------- 抽牌 ---------------- */
+  function randomSeed() {
+    if (root.crypto && typeof root.crypto.getRandomValues === "function") {
+      var buffer = new Uint32Array(1);
+      root.crypto.getRandomValues(buffer);
+      return buffer[0] >>> 0;
+    }
+    return Math.floor(Math.random() * 4294967296) >>> 0;
+  }
+
+  function mulberry32(seed) {
+    var state = seed >>> 0;
+    return function () {
+      state = (state + 0x6d2b79f5) >>> 0;
+      var t = state;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function draw(spreadId, seed) {
+    var spread = findSpread(spreadId);
+    if (!spread) throw new Error("未知牌阵: " + spreadId);
+    var effectiveSeed = typeof seed === "number" ? seed >>> 0 : randomSeed();
+    var random = mulberry32(effectiveSeed);
+    var pool = CARDS.map(function (card) { return card.id; });
+    /* Fisher–Yates：无重复 */
+    for (var i = pool.length - 1; i > 0; i -= 1) {
+      var j = Math.floor(random() * (i + 1));
+      var temp = pool[i];
+      pool[i] = pool[j];
+      pool[j] = temp;
+    }
+    var drawn = [];
+    for (var index = 0; index < spread.cardCount; index += 1) {
+      var card = findCard(pool[index]);
+      var position = spread.positions[index] || { key: "focus", label: "此刻" };
+      var orientation = random() < 0.5 ? "upright" : "reversed";
+      drawn.push({
+        cardId: card.id,
+        nameZh: card.nameZh,
+        nameEn: card.nameEn,
+        numeral: card.numeral,
+        arcana: card.arcana,
+        suit: card.suit,
+        image: card.image,
+        orientation: orientation,
+        position: { key: position.key, label: position.label }
+      });
+    }
+    return { seed: effectiveSeed, cards: drawn };
+  }
+
+  /* ---------------- 文案片段 ---------------- */
+
+  function cardListSentence(entries) {
+    var parts = entries.map(function (entry) {
+      return entry.position.label + "是" + entry.card.nameZh + "（" + ORIENT[entry.orientation] + "）";
+    });
+    return "你抽到的是：" + parts.join("，") + "。";
+  }
+
+  function keywordSentence(entries, topic) {
+    var keywords = entries.slice(0, 3).map(function (entry) {
+      return entry.card.keywords[0];
+    });
+    var prefix;
+    if (keywords.length === 1) prefix = "牌面里的「" + keywords[0] + "」很突出，";
+    else prefix = "把「" + keywords.join("」「") + "」放在一起看，";
+    return prefix + topic.overall + "。";
+  }
+
+  function topicLine(topic) {
+    return "放在" + topic.context + "里，它更像在提醒你：" + topic.so + "。";
+  }
+
+  function buildSummary(entries, topic, seed) {
+    var optional = [
+      "先别把它当成结论，看看哪一句最像你现在的处境。",
+      "牌面只是一个结构，真正的答案还要落回你的感受和选择。"
+    ];
+    var parts = [
+      "这组牌不想替你回答「会不会」，它更像在描述你此刻站在哪里。",
+      cardListSentence(entries),
+      keywordSentence(entries, topic)
+    ];
+    if (entries.length >= 2) {
+      parts.push(topicLine(topic));
+    } else {
+      parts.push("只有一张牌时，它不会被拿去和别的牌对照，反而更容易显出你此刻最在意的那一层。");
+      parts.push(topicLine(topic));
+    }
+    var text = parts.join("");
+    if (charLen(text) < 150) text += optional[0];
+    if (charLen(text) < 150) text += optional[1];
+    if (charLen(text) < 150) text += "读的时候可以慢一点，先让感受浮上来，再谈判断。";
+    if (charLen(text) > 250) {
+      /* 超长时按整句回退，不做字符硬截断 */
+      var trimmed = parts.join("");
+      if (charLen(trimmed) > 250) trimmed = parts.slice(0, parts.length - 1).join("");
+      text = trimmed;
+    }
+    return text;
+  }
+
+  function buildCardNote(entry) {
+    var card = entry.card;
+    var meaning = entry.orientation === "upright" ? card.upright : card.reversed;
+    var bridges = POSITION_BRIDGES[entry.position.key] || POSITION_BRIDGES.focus;
+    var head = "「" + entry.position.label + "」位置上是" + card.nameZh + "（" + ORIENT[entry.orientation] + "）。";
+    var text = head + meaning + bridges[0];
+    if (charLen(text) > 120) {
+      text = head + meaning + bridges[1];
+    }
+    if (charLen(text) > 120) {
+      text = head + meaning;
+    }
+    /* 牌义本身较短时（如「力量」40 字）补一句短句，使逐张 ≥80，且不超 120 */
+    var pads = ["先别急着解释它。", "把它放回你的问题里再看一次。", "先看看哪一部分让你有反应。"];
+    for (var index = 0; index < pads.length && charLen(text) < 80; index += 1) {
+      if (charLen(text) + charLen(pads[index]) <= 120) text += pads[index];
+    }
+    return text;
+  }
+
+  function relationPhrase(entries) {
+    var first = entries[0];
+    var second = entries[1];
+    var sameOrientation = first && second && first.orientation === second.orientation;
+    if (sameOrientation) {
+      return first.orientation === "upright"
+        ? "它们朝同一个方向用力，说明这件事里有一股可以借的劲"
+        : "它们都在往内收，说明现在更适合消化和调整，而不是硬推";
+    }
+    return "一张向外、一张向内，说明这件事里同时有想推进和想退一步的部分";
+  }
+
+  function patternPhrase(entries) {
+    var upright = entries.filter(function (entry) { return entry.orientation === "upright"; }).length;
+    if (upright === entries.length) return "几股力量都朝外，事情处在一个可以往前推的位置";
+    if (upright === 0) return "几股力量都往内收，现在更像是消化和调整的阶段";
+    return "有的向外、有的向内，事情还在两种力量之间找平衡";
+  }
+
+  function buildSynthesis(entries, topic, seed) {
+    if (entries.length === 1) {
+      var single = entries[0];
+      var core =
+        "只有一张牌时，没有别的牌可以和它互相解释，所以它更像一个聚焦的提醒。" +
+        "「" + single.position.label + "」把注意力收在「" + single.card.keywords[0] + "」这一层，" +
+        "提醒你先看见自己此刻的状态，而不是马上给事情下判断。" +
+        "所以它不是要你立刻做决定，而是把这一层摆到你面前。" +
+        topicLine(topic) +
+        "读到这里可以停一下，看看身体先对哪一句有反应。";
+      return core;
+    }
+    var parts = [];
+    parts.push("这几张牌放在一起，" + patternPhrase(entries) + "。");
+    parts.push(
+      "「" + entries[0].position.label + "」的「" + entries[0].card.keywords[0] + "」和「" +
+      entries[1].position.label + "」的「" + entries[1].card.keywords[0] + "」放在一起看：" +
+      relationPhrase(entries) + "。"
+    );
+    if (entries.length >= 3) {
+      parts.push(
+        "「" + entries[2].position.label + "」的「" + entries[2].card.keywords[0] +
+        "」则提醒你：" + topic.so + "。"
+      );
+    } else {
+      parts.push(topicLine(topic));
+    }
+    parts.push("所以这组牌更像在说：答案不在牌里，而在你愿意先面对哪一层。");
+    return parts.join("");
+  }
+
+  function buildAction(topic, entries, seed) {
+    var actions = topic.actions;
+    var start = pick(actions, seed, 11);
+    var text = start;
+    var pads = ["做完就停，不用一次把自己修好。", "先做这一步，剩下的慢慢来。", "不用逼自己一次到位。"];
+    for (var index = 0; index < pads.length && charLen(text) < 60; index += 1) {
+      if (charLen(text) + charLen(pads[index]) <= 100) text += pads[index];
+    }
+    if (charLen(text) > 100) text = start;
+    return text;
+  }
+
+  function buildReflection(topic, seed) {
+    return pick(topic.reflections, seed, 21);
+  }
+
+  function flagsFor(question) {
+    var text = String(question || "");
+    return {
+      crisis: SENSITIVE.crisis.test(text),
+      professional: SENSITIVE.medical.test(text) || SENSITIVE.legal.test(text) || SENSITIVE.investment.test(text)
+    };
+  }
+
+  /* ---------------- 主入口 ---------------- */
+  function interpret(input) {
+    var question = String(input.question || "").slice(0, 120);
+    var topicId = input.topic || "other";
+    var topic = topicFor(topicId);
+    var spread = findSpread(input.spreadId) || findSpread("three");
+    var entries = (input.cards || []).map(function (drawnCard) {
+      var card = findCard(drawnCard.cardId);
+      if (!card) throw new Error("未知牌: " + drawnCard.cardId);
+      return {
+        card: card,
+        orientation: drawnCard.orientation === "reversed" ? "reversed" : "upright",
+        position: drawnCard.position || { key: "focus", label: "此刻" }
+      };
+    });
+    if (!entries.length) throw new Error("没有可解读的牌");
+    var seed = typeof input.seed === "number" ? input.seed >>> 0 : randomSeed();
+
+    var summary = buildSummary(entries, topic, seed);
+    var cardNotes = entries.map(function (entry) {
+      var text = buildCardNote(entry);
+      return { cardId: entry.card.id, positionKey: entry.position.key, text: text };
+    });
+    var synthesis = buildSynthesis(entries, topic, seed);
+    var action = buildAction(topic, entries, seed);
+    var reflection = buildReflection(topic, seed);
+
+    return {
+      mode: "rule",
+      summary: summary,
+      cardNotes: cardNotes,
+      synthesis: synthesis,
+      action: action,
+      reflection: reflection,
+      flags: flagsFor(question),
+      spreadId: spread.id,
+      seed: seed
+    };
+  }
+
+  /* ---------------- 校验（引擎自检 / AI 结果校验共用规则） ---------------- */
+  function validateReading(data, expectedCardCount) {
+    var issues = [];
+    function checkLength(name, text, min, max) {
+      var length = charLen(text);
+      if (typeof text !== "string" || length === 0) {
+        issues.push(name + " 缺失");
+        return;
+      }
+      if (length < min) issues.push(name + " 过短: " + length + " < " + min);
+      if (max && length > max) issues.push(name + " 过长: " + length + " > " + max);
+      var hits = containsForbidden(text);
+      if (hits.length) issues.push(name + " 命中禁用词: " + hits.join(","));
+    }
+    checkLength("summary", data.summary, 150, 250);
+    if (!Array.isArray(data.cardNotes)) {
+      issues.push("cardNotes 不是数组");
+    } else {
+      if (expectedCardCount && data.cardNotes.length !== expectedCardCount) {
+        issues.push("cardNotes 数量 " + data.cardNotes.length + " != " + expectedCardCount);
+      }
+      data.cardNotes.forEach(function (note, index) {
+        checkLength("cardNotes[" + index + "]", note && note.text, 80, 120);
+      });
+    }
+    checkLength("action", data.action, 60, 100);
+    checkLength("reflection", data.reflection, 4, 30);
+    if (!/[？?]$/.test(String(data.reflection || ""))) issues.push("reflection 不是问句");
+    return { ok: issues.length === 0, issues: issues };
+  }
+
+  function texts(reading) {
+    var list = [reading.summary, reading.synthesis, reading.action, reading.reflection];
+    (reading.cardNotes || []).forEach(function (note) { list.push(note.text); });
+    return list.filter(Boolean);
+  }
+
+  root.STAR_ENGINE = {
+    FORBIDDEN: FORBIDDEN,
+    ORIENT: ORIENT,
+    draw: draw,
+    interpret: interpret,
+    validateReading: validateReading,
+    containsForbidden: containsForbidden,
+    charLen: charLen,
+    flagsFor: flagsFor,
+    texts: texts
+  };
+})(typeof window !== "undefined" ? window : globalThis);
