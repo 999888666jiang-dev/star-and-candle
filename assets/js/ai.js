@@ -1,11 +1,13 @@
-/* 星烛 · 可选 DeepSeek 解析（浏览器直连，仅在用户点击后请求）
+/* 星烛 · 可选模型解析（浏览器直连，仅在用户点击后请求）
  *
  * 纪律：
  *  - 密钥只存 sessionStorage，键名 ds_key；不写 localStorage / 记录 / URL / 日志；
- *  - 只有用户点击「开始解析」才发送；发送前由界面告知会发送问题与牌面；
- *  - 请求 https://api.deepseek.com/chat/completions（model: deepseek-chat），要求 JSON；
- *  - 前端校验结构、长度、禁用词；失败保留规则解读并给人话提示；
- *  - safety 与 AI 披露由前端固定注入，不交给模型生成。
+ *  - 只有用户点击「用自己的模型再读一遍」才发送；发送说明收在「会发送什么？」折叠里；
+ *  - 一次解析最多 2 次请求：结构/长度不达标先自动重试一次（temperature 0.3），再失败才回退；
+ *  - 新 schema 只有 3 个字段：summary / action / reflection；不再要求 cardNotes；
+ *  - 长度软区间：summary 110–300、action 35–140、reflection 4–36 且以问号结尾；
+ *    不做前端补字/截断；只清理 BOM / fence / 首尾杂质；
+ *  - 面向用户只显示人话错误，不展示原始校验详情；safety 与 AI 披露由前端固定注入。
  */
 (function (root) {
   "use strict";
@@ -15,6 +17,26 @@
   var ENDPOINT = "https://api.deepseek.com/chat/completions";
   var MODEL = "deepseek-chat";
   var TIMEOUT_MS = 30000;
+  var MAX_ATTEMPTS = 2;
+  var TEMPERATURE = 0.5;
+  var RETRY_TEMPERATURE = 0.3;
+  var MAX_TOKENS = 1000;
+  var TOP_P = 0.9;
+  var FREQUENCY_PENALTY = 0.2;
+
+  /* 长度软区间：区间内直接接受；区间外才触发重试，不做前端补字/截断 */
+  var SOFT_RANGES = {
+    summary: [110, 300],
+    action: [35, 140],
+    reflection: [4, 36]
+  };
+
+  var FEW_SHOT = {
+    summary:
+      "接不接这份 offer，牌面没替你选。圣杯王牌承认那份心动是真的；圣杯八却在说，有些旧条件已经不够了。皇帝正位把问题落到条款上：职责、汇报、边界，哪一项没谈清，进去之后都要替它买单。真正要排的，是你不愿意放弃的那部分——是稳定、是成长，还是被看见。把这一项写下来，另外两项才有得谈。这三个答案没有对错，只看你更愿意为哪一个负责。",
+    action: "今晚写两栏，留下和离开，各写三条你不想失去的东西；明早只看一遍，圈出两边都出现的那一项，再决定先谈哪一个。",
+    reflection: "如果两边都会失去一点，你更愿意失去哪一边？"
+  };
 
   var transport = root.fetch ? root.fetch.bind(root) : null;
 
@@ -46,7 +68,7 @@
     return list.filter(function (spread) { return spread.id === spreadId; })[0] || null;
   }
 
-  function buildMessages(input, copy) {
+  function buildMessages(input, copy, attempt) {
     var cards = input.cards || [];
     var spread = spreadById(copy, input.spreadId);
     var cardLines = cards.map(function (card, index) {
@@ -59,23 +81,31 @@
         "；牌义要点：" + String(meaning || "").slice(0, 90)
       );
     });
+
     var system =
-      "你是「星烛」的塔罗自我对话助手，只做自我反思解读，不预测命运、不替用户做决定。" +
-      "请输出严格 JSON 对象，不要输出 JSON 以外的任何文字。字段：" +
-      "summary（字符串，150–250 个中文字符，综合整组牌面）、" +
-      "cardNotes（字符串数组，长度必须等于牌数，按牌的顺序，每项 80–120 个中文字符）、" +
-      "action（字符串，60–100 个中文字符，一件今天或这周能做的具体小事）、" +
-      "reflection（字符串，一句话问句，不超过 30 个中文字符）。" +
+      "你是「星烛」的塔罗自我对话助手。你的任务不是写第二份完整解读，而是给规则解读补一个不同角度。只输出一个 JSON 对象，不要 markdown/代码块/解释；字符串内不要换行。" +
+      "字段：summary（字符串，160–190 个中文字符，2–3 句，第一句直接回应用户问题里的具体困境；不要以「这组牌」「你问的是…而这张牌」开头；至少提到一张牌的牌名或画面细节；指出一个具体张力（代价/需要/失去）；不要总结全文、不要排比）、" +
+      "action（字符串，50–70 个中文字符，1–2 句，一件今天或这周可做的具体小事）、" +
+      "reflection（字符串，8–24 个中文字符，一句具体问句，以「？」结尾）。" +
       "语气：第二人称、平视、不评判、短句、不用感叹号。" +
-      "禁止：宿命论、恐惧营销、承诺结果、医疗/法律/投资建议；" +
-      "禁用词：命中注定、注定、天生、逃不掉、灾、劫、大凶、破财、必中、一定会、灵验、大师、改运、转运、神谕、凶。" +
-      "逆位只写「受阻、向内、延迟、需要调整」，不写凶险。不要生成 safety、disclaimer 或 AI 披露字段，前端会固定注入。";
+      "禁止句式：与其…不如…；不是…而是…；答案会在路上…；先允许自己…；这组牌…（作为开头）；值得被认真对待；连接会更清楚；你可以尝试；建议你；你应该；总的来说；首先/其次/最后。每篇「别急着」最多一次；禁止排比/对称句/段尾总结。" +
+      "禁止 A/B 对称句：不要用「差别不在…而在…」「A 要…，B 要…」「选做…/选不做…」「接…/不接…」「留下…/走开…」这类句式。只有用户明确在二选一时，最多用一句说清两边的具体差别；其他问题只给一个具体观察，不强行凑两边。" +
+      "二选一问题：不替用户选；最多用一句说清两个方向各自要接受/面对什么，不能只说「先感受/答案在路上」。" +
+      "禁止：宿命论、恐惧营销、承诺结果、医疗/法律/投资建议；逆位只写「受阻、向内、延迟、需要调整」，不写凶险。不要生成 safety、disclaimer 或 AI 披露字段，前端会固定注入。" +
+      "声音示例（只学语气，不要照抄内容）：" + JSON.stringify(FEW_SHOT);
+
     var user =
       "问题：" + String(input.question || "") + "\n" +
       "话题：" + topicLabel(copy, input.topic) + "\n" +
       "牌阵：" + (spread ? spread.nameZh : "塔罗牌阵") + "（" + cards.length + " 张）\n" +
       "牌面：\n" + cardLines.join("\n") + "\n" +
-      "只使用上面给出的牌义事实，不要发明新的牌面象征；输出 JSON。";
+      "只使用上面给出的牌义事实，不要发明新的牌面象征；输出 JSON。" +
+      "这是规则解读之外的补充视角，不是第二份完整解读；不要重复规则解读的六段结构。若问题是二选一，请在 summary 里最多用一句写出两个方向的具体差别。";
+
+    if (attempt && attempt > 1) {
+      user += "\n上次输出不是合法 JSON 或不够完整。只返回 JSON，并补足 summary 160 字、action 50 字。";
+    }
+
     return [
       { role: "system", content: system },
       { role: "user", content: user }
@@ -84,6 +114,8 @@
 
   function stripFence(text) {
     var value = String(text || "").trim();
+    /* 只清理 BOM / fence / 首尾杂质，不做内容改写或补字 */
+    value = value.replace(/^\uFEFF/, "");
     if (value.slice(0, 3) === "```") {
       value = value.replace(/^```[a-zA-Z]*\s*/, "").replace(/\s*```$/, "");
     }
@@ -101,46 +133,45 @@
     }
   }
 
-  function validateAIResult(data, cards) {
+  function validateAIResult(data) {
     var issues = [];
-    if (!data || typeof data !== "object") {
-      return { ok: false, issues: ["不是 JSON 对象"] };
+    var kind = "parse";
+    if (!data || typeof data !== "object" || Array.isArray(data)) {
+      return { ok: false, retry: true, kind: "parse", issues: ["不是 JSON 对象"] };
     }
-    var count = (cards || []).length;
-    function checkText(name, text, min, max) {
-      if (typeof text !== "string" || !text.trim()) {
-        issues.push(name + " 缺失");
+    var fields = ["summary", "action", "reflection"];
+    fields.forEach(function (field) {
+      var value = data[field];
+      if (typeof value !== "string" || !value.trim()) {
+        issues.push(field + " 缺失或不是字符串");
+        kind = "parse";
         return;
       }
-      var length = ENGINE.charLen(text.trim());
-      if (length < min) issues.push(name + " 过短: " + length);
-      if (max && length > max) issues.push(name + " 过长: " + length);
+      var text = value.trim();
       var hits = ENGINE.containsForbidden(text);
-      if (hits.length) issues.push(name + " 命中禁用词: " + hits.join(","));
-    }
-    checkText("summary", data.summary, 150, 250);
-    checkText("action", data.action, 60, 100);
-    checkText("reflection", data.reflection, 4, 30);
-    if (typeof data.reflection === "string" && !/[？?]$/.test(data.reflection.trim())) {
+      if (hits.length) {
+        issues.push(field + " 命中禁用词: " + hits.join(","));
+        if (kind !== "parse") kind = "content";
+      }
+      var range = SOFT_RANGES[field];
+      var length = ENGINE.charLen(text);
+      if (length < range[0]) {
+        issues.push(field + " 过短: " + length + " < " + range[0]);
+        if (kind !== "parse") kind = "content";
+      } else if (length > range[1]) {
+        issues.push(field + " 过长: " + length + " > " + range[1]);
+        if (kind !== "parse") kind = "content";
+      }
+    });
+    if (typeof data.reflection === "string" && data.reflection.trim() && !/[？?]$/.test(data.reflection.trim())) {
       issues.push("reflection 不是问句");
+      if (kind !== "parse") kind = "content";
     }
-    if (!Array.isArray(data.cardNotes)) {
-      issues.push("cardNotes 不是数组");
-    } else {
-      if (count && data.cardNotes.length !== count) issues.push("cardNotes 数量 " + data.cardNotes.length + " != " + count);
-      data.cardNotes.forEach(function (note, index) {
-        checkText("cardNotes[" + index + "]", typeof note === "string" ? note : note && note.text, 80, 120);
-      });
-    }
-    if (issues.length) return { ok: false, issues: issues };
+    if (issues.length) return { ok: false, retry: true, kind: kind, issues: issues };
     return {
       ok: true,
-      issues: [],
       value: {
         summary: data.summary.trim(),
-        cardNotes: data.cardNotes.map(function (note, index) {
-          return { cardId: cards[index] ? cards[index].cardId : "", text: String(typeof note === "string" ? note : note.text).trim() };
-        }),
         action: data.action.trim(),
         reflection: data.reflection.trim()
       }
@@ -157,15 +188,10 @@
     return copy ? copy.errors.network : "网络好像走了会儿神。再试一次？";
   }
 
-  function requestAI(input, copy) {
+  function requestOnce(input, copy, attempt) {
     return new Promise(function (resolve) {
-      var key = String(input.key || "").trim();
-      if (!key) {
-        resolve({ ok: false, kind: "need-key", message: copy.ai.needKey });
-        return;
-      }
       if (!transport) {
-        resolve({ ok: false, kind: "network", message: copy.errors.network });
+        resolve({ ok: false, retryable: false, kind: "network", message: copy.errors.network });
         return;
       }
       var controller = root.AbortController ? new root.AbortController() : null;
@@ -176,13 +202,15 @@
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: "Bearer " + key
+          Authorization: "Bearer " + String(input.key || "").trim()
         },
         body: JSON.stringify({
           model: MODEL,
-          messages: buildMessages(input, copy),
-          temperature: 0.7,
-          max_tokens: 1600,
+          messages: buildMessages(input, copy, attempt),
+          temperature: attempt > 1 ? RETRY_TEMPERATURE : TEMPERATURE,
+          max_tokens: MAX_TOKENS,
+          top_p: TOP_P,
+          frequency_penalty: FREQUENCY_PENALTY,
           response_format: { type: "json_object" }
         })
       };
@@ -192,7 +220,7 @@
         .then(function (response) {
           if (!response.ok) {
             root.clearTimeout(timer);
-            resolve({ ok: false, kind: "http", status: response.status, message: friendlyError(response.status) });
+            resolve({ ok: false, retryable: false, kind: "http", status: response.status, message: friendlyError(response.status) });
             return null;
           }
           return response.json().then(function (payload) {
@@ -201,9 +229,19 @@
               ? payload.choices[0].message.content
               : "";
             var parsed = parseContent(content);
-            var validation = validateAIResult(parsed, input.cards);
+            if (parsed === null) {
+              resolve({ ok: false, retryable: true, kind: "parse", message: copy.ai.parseError });
+              return;
+            }
+            var validation = validateAIResult(parsed);
             if (!validation.ok) {
-              resolve({ ok: false, kind: "invalid", message: copy.ai.failed, issues: validation.issues });
+              resolve({
+                ok: false,
+                retryable: true,
+                kind: validation.kind,
+                message: validation.kind === "parse" ? copy.ai.parseError : copy.ai.incompleteError,
+                issues: validation.issues
+              });
               return;
             }
             resolve({ ok: true, value: validation.value });
@@ -214,10 +252,41 @@
           var aborted = error && (error.name === "AbortError" || error.code === 20);
           resolve({
             ok: false,
+            retryable: false,
             kind: aborted ? "timeout" : "network",
-            message: aborted ? "DeepSeek 这次没有及时返回。规则解读仍然保留，可以再试一次。" : copy.errors.network
+            message: aborted ? "模型这次没有及时返回。规则解读仍然保留，可以再试一次。" : copy.errors.network
           });
         });
+    });
+  }
+
+  function requestAI(input, copy) {
+    return new Promise(function (resolve) {
+      var key = String(input.key || "").trim();
+      if (!key) {
+        resolve({ ok: false, kind: "need-key", message: copy.ai.needKey, attempts: 0 });
+        return;
+      }
+      var attempts = 0;
+
+      function run() {
+        attempts += 1;
+        requestOnce(input, copy, attempts).then(function (result) {
+          if (result.ok) {
+            result.attempts = attempts;
+            resolve(result);
+            return;
+          }
+          if (result.retryable && attempts < MAX_ATTEMPTS) {
+            run();
+            return;
+          }
+          result.attempts = attempts;
+          resolve(result);
+        });
+      }
+
+      run();
     });
   }
 
@@ -231,6 +300,10 @@
     ENDPOINT: ENDPOINT,
     MODEL: MODEL,
     TIMEOUT_MS: TIMEOUT_MS,
+    MAX_ATTEMPTS: MAX_ATTEMPTS,
+    TEMPERATURE: TEMPERATURE,
+    RETRY_TEMPERATURE: RETRY_TEMPERATURE,
+    SOFT_RANGES: SOFT_RANGES,
     getKey: getKey,
     setKey: setKey,
     buildMessages: buildMessages,

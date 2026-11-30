@@ -35,9 +35,9 @@
       overall: "它更关心的是你在这段关系里被放在什么位置，而不是对方会不会回头",
       so: "先照顾好自己的需要，再决定要不要继续靠近",
       actions: [
-        "给这段关系里最让你在意的那个人发一条不指责的消息，只说你的感受，不要求对方立刻回应；发完把手机放下，给自己留一点空间。",
-        "找一个安静的十分钟，把「我需要的」和「我能给的」各写三条；写完先不评价，只看看两边是不是失衡，失衡的地方就是可以先谈的地方。",
-        "这周约一次面对面或通话，先听完对方说完，再说你的感受；如果当下说不出口，就写下来发过去。先求说清楚，不急着一次谈完。"
+        "给这段关系里最让你在意的那个人发一条不指责的消息，只说你的感受，不要求对方立刻回应；发完把手机放下，给自己留一点空间，等对方回不回都不再追加。",
+        "找一个安静的十分钟，把「我需要的」和「我能给的」各写三条；写完先不评价，只看看两边是不是失衡，然后把失衡的那一条圈出来，下次见面时只谈这一条。",
+        "这周约一次面对面或通话，先听完对方说完，再说你的感受；如果当下说不出口，就写下来发过去，并约定一个下次再谈的时间，不急着一次谈完。"
       ],
       reflections: ["在这段关系里，你真正想要被看见的是什么？", "如果不用讨好谁，你会怎么表达？", "你最怕失去的，是这个人，还是被爱的感觉？"]
     },
@@ -46,9 +46,9 @@
       overall: "它更关心的是你还能不能在这份工作里长出东西，而不是一个职级数字",
       so: "先把选择拆小，看看哪一部分可以先动",
       actions: [
-        "今天花二十分钟，把这份工作里让你耗竭的部分和还能给你养分的部分各写三条；写完先不下结论，只看看哪一边的声音更大。",
-        "找一位你信任的同事或前辈，约一次二十分钟的聊天，只问「你当时是怎么判断的」；听完再对照自己的处境，不急着照搬。",
-        "把这周最想推掉的一件事写下来，先试着沟通一次边界，说清楚你能承担多少；哪怕只争取到一点空间，也算有效。"
+        "今天花二十分钟，把这份工作里让你耗竭的部分和还能给你养分的部分各写三条；写完先不下结论，只圈出最想先改的那一条，明天找机会和直属上级确认它能不能动。",
+        "找一位你信任的同事或前辈，约一次二十分钟的聊天，只问「你当时是怎么判断的」；听完再对照自己的处境，写下一条你愿意试的做法，不急着照搬。",
+        "把这周最想推掉的一件事写下来，先试着沟通一次边界，说清楚你能承担多少、哪些需要交回；哪怕只争取到一点空间，也算有效，不用一次谈完。"
       ],
       reflections: ["如果钱暂时不是问题，你还会继续现在这条路吗？", "这份工作里，你最不想放弃的是什么？", "你在等一个机会，还是在等一个离开的理由？"]
     },
@@ -57,9 +57,9 @@
       overall: "它更关心的是你真正在意什么，而不是哪个选项看起来更安全",
       so: "先写下你最怕失去的那一样，再做排序",
       actions: [
-        "拿一张纸，把两个选项各自「最好的结果」和「最坏的结果」写下来；然后圈出你能接受的那一格，先从这一格倒推下一步。",
-        "给自己设一个决定期限，在期限前只收集信息、不做决定；到点就凭当下最真实的感觉选一个，再为它准备一个可退的台阶。",
-        "找一个没在场的信任的人，把两个选项各说一遍，注意你在说哪一个时更放松；身体的反应往往比清单更早给出答案。"
+        "拿一张纸，把两个选项各自「最好的结果」和「最坏的结果」写下来；然后圈出你能接受的那一格，先从这一格倒推下一步，明天只执行最小的一步。",
+        "给自己设一个决定期限，在期限前只收集信息、不做决定；到点就凭当下最真实的感觉选一个，再为它准备一个可退的台阶，写清楚什么情况下可以回头。",
+        "找一个没在场的信任的人，把两个选项各说一遍，注意你在说哪一个时更放松；说完请对方只复述你听到的内容，不评价，你再记下身体最直接的反应。"
       ],
       reflections: ["如果没有人会评价你，你更想选哪一个？", "你怕的是选错，还是错过？", "一年后的你，会希望现在的你怎么做？"]
     },
@@ -68,9 +68,9 @@
       overall: "它更关心的是你如何对待自己，而不是你够不够好",
       so: "先允许自己慢一点，再谈改变",
       actions: [
-        "今晚睡前写三行：今天做到的一件小事、一个没做到但不责怪自己的地方、明天想留给自己的一点时间；写完就合上本子。",
-        "选一件拖了很久的小事，只做五分钟，做完就停，不在心里追加任务；如果五分钟太多，就做一分钟。",
-        "这周给自己留一个不被打扰的晚上，不做「有用」的事，只做让你放松的事；提前告诉身边的人，这段时间不处理事情。"
+        "今晚睡前写三行：今天做到的一件小事、一个没做到但不责怪自己的地方、明天想留给自己的一点时间；写完就合上本子，不追加新的待办。",
+        "选一件拖了很久的小事，只做五分钟，做完就停，不在心里追加任务；如果五分钟太多，就做一分钟，并在日历上给自己记一个「已经做过」的勾。",
+        "这周给自己留一个不被打扰的晚上，不做「有用」的事，只做让你放松的事；提前告诉身边的人这段时间不处理事情，把手机放到另一个房间。"
       ],
       reflections: ["你对自己说话的方式，会这样对朋友说吗？", "如果允许自己休息，你最想做什么？", "你现在最需要的是改变，还是被理解？"]
     },
@@ -79,44 +79,78 @@
       overall: "它更关心的是你此刻的处境，而不是一个确定的结果",
       so: "先把问题看清楚一点，再决定下一步",
       actions: [
-        "今天花十分钟，把这件事里「我能控制的」和「我控制不了的」分成两列写下来；然后只圈出「能控制的」里最小的一项。",
-        "找一个愿意听的人，把这件事从头讲一遍，不要求对方给建议，只要求听完；讲完问自己，哪一句说出来最轻松。",
-        "给这件事设一个小的、可以在一周内验证的动作，先试，再调整；把它写成一句话贴在看得见的地方。"
+        "今天花十分钟，把这件事里「我能控制的」和「我控制不了的」分成两列写下来；然后只圈出「能控制的」里最小的一项，明天先做这一项，做完就停。",
+        "找一个愿意听的人，把这件事从头讲一遍，不要求对方给建议，只要求听完；讲完问自己哪一句说出来最轻松，把那一句记下来，之后再围绕它想一步。",
+        "给这件事设一个小的、可以在一周内验证的动作，先试，再调整；把它写成一句话贴在看得见的地方，并约好一周后只看结果、不评判自己。"
       ],
       reflections: ["这件事里，你真正能做的是什么？", "如果先不管结果，你现在最想做什么？", "你希望三个月后的自己怎么回忆这一刻？"]
     }
   };
 
-  /* 位置相关的桥接句：长 / 短两版，按字数余量挑选，避免超长 */
-  var POSITION_BRIDGES = {
-    focus: [
-      "先不急着给结论，让这一层多停留一会儿。",
-      "把注意力先放在这一层。"
+  /* 去模板（第一轮）：summary 开头 / synthesis 结尾各 3 个按话题轮换的变体；
+     不再使用旧版的通用桥接与收尾模板。 */
+  var SUMMARY_OPENINGS = {
+    relationship: [
+      "这组牌没有替对方说话，它更像在照出你在这段关系里的位置。",
+      "先不看对方怎么想，这组牌把注意力放回你身上。",
+      "这段关系里反复出现的拉扯，牌面先替你摆出来。"
     ],
-    situation: [
-      "这一层说的是此刻，不是终点；先看清自己站在哪里。",
-      "先看清此刻的位置。"
+    career: [
+      "这组牌不判断这份工作值不值得，它先照出你现在的处境。",
+      "先不谈去留，这组牌想让你看清自己正站在哪里。",
+      "工作里的消耗和养分，牌面已经摊开了一半。"
     ],
-    obstacle: [
-      "卡住的地方通常不是敌人，而是需要被看见的一层。",
-      "先看见卡住的那一层。"
+    choice: [
+      "这组牌不替你在两个选项里挑一个，它先让你看清自己在意什么。",
+      "先不比较哪条路更安全，这组牌把问题放回你身上。",
+      "这个选择背后的取舍，牌面给了一个可以对照的结构。"
     ],
-    guidance: [
-      "把它当成一个可以换上的视角，而不是必须执行的规定。",
-      "先试着换上这个视角。"
+    self: [
+      "这组牌不评价你够不够好，它更关心你此刻怎么对待自己。",
+      "先放下应该，这组牌照出你和自己相处的方式。",
+      "你对自己的期待，牌面先替你摆出来。"
     ],
-    root: [
-      "这一层藏得比较深，先承认它存在，再谈怎么处理。",
-      "先承认更深的那一层。"
-    ],
-    advice: [
-      "先挑一件今天就能做的小事，把它落到地上。",
-      "先做一件能落地的小事。"
-    ],
-    outcome: [
-      "这只是沿现在的方向更可能靠近的样子，不是保证。",
-      "把它当作方向参考，不是保证。"
+    other: [
+      "这组牌不替你预测结果，它更像在描述你此刻的处境。",
+      "先不急着要答案，这组牌把注意力放回你身上。",
+      "这件事里你正在经历的部分，牌面先替你标了出来。"
     ]
+  };
+
+  var SYNTHESIS_ENDINGS = {
+    relationship: [
+      "所以这段关系里，先照顾好自己的需要，再决定要不要继续靠近。",
+      "所以牌面没有给答案，它只让你看见自己愿意为这段关系承担多少。",
+      "所以先别急着挽回或离开，先看看你在这段关系里有没有被放在该在的位置。"
+    ],
+    career: [
+      "所以这份工作值不值得，先回到你还能不能在这里长出东西。",
+      "所以先别急着给去留下结论，把最耗你的那部分找出来，再看它能不能被改。",
+      "所以真正要判断的，是你愿意用现在的状态再换多久。"
+    ],
+    choice: [
+      "所以两个选项没有绝对安全的一边，先看清你更愿意承担哪一种代价。",
+      "所以答案不在选项里，而在你排完序之后还愿意坚持的那一项。",
+      "所以先写下最怕失去的那样，再看两个方向各自要你放弃什么。"
+    ],
+    self: [
+      "所以先别急着改变自己，看看你此刻最需要被怎样对待。",
+      "所以对自己诚实一点，比立刻变成更好的人更要紧。",
+      "所以先允许自己停在原地一会儿，再决定往哪里走。"
+    ],
+    other: [
+      "所以这件事先不用急着收尾，把你能控制的部分拿回来。",
+      "所以牌面只提供一个角度，真正要面对的那一层还在你手上。",
+      "所以先看清此刻的处境，再谈下一步怎么走。"
+    ]
+  };
+
+  var SUMMARY_TAILS = {
+    relationship: ["感受先浮上来，判断可以晚一点。", "关系里的位置，比对方的态度更值得先看清。", "先看你在靠近谁、又在躲开什么。"],
+    career: ["先看哪一部分在消耗你，哪一部分还在给你东西。", "去留之外，也要看这份工作还允许你成为什么样的人。", "把最想守住的底线先找出来。"],
+    choice: ["先分清你怕的是选错，还是错过。", "两个方向各自要你放下什么，值得写下来。", "把最在意的那一项排在最前面。"],
+    self: ["你对自己的耐心，也是一种可以练习的能力。", "先承认此刻的状态，再谈改变。", "对自己说话的方式，可以比平时松一点。"],
+    other: ["先把能控制的部分收回来。", "问题看清楚一点，下一步就不会太挤。", "此刻的处境，也值得被认真看一眼。"]
   };
 
   var SENSITIVE = {
@@ -258,16 +292,10 @@
     return "放在" + topic.context + "里，它更像在提醒你：" + topic.so + "。";
   }
 
-  function buildSummary(entries, topic, seed) {
-    var optional = [
-      "先别把它当成结论，看看哪一句最像你现在的处境。",
-      "牌面只是一个结构，真正的答案还要落回你的感受和选择。"
-    ];
-    var parts = [
-      "这组牌不想替你回答「会不会」，它更像在描述你此刻站在哪里。",
-      cardListSentence(entries),
-      keywordSentence(entries, topic)
-    ];
+  function buildSummary(entries, topic, topicId, seed) {
+    var openers = SUMMARY_OPENINGS[topicId] || SUMMARY_OPENINGS.other;
+    var opening = pick(openers, seed, 31);
+    var parts = [opening, cardListSentence(entries), keywordSentence(entries, topic)];
     if (entries.length >= 2) {
       parts.push(topicLine(topic));
     } else {
@@ -275,9 +303,12 @@
       parts.push(topicLine(topic));
     }
     var text = parts.join("");
-    if (charLen(text) < 150) text += optional[0];
-    if (charLen(text) < 150) text += optional[1];
-    if (charLen(text) < 150) text += "读的时候可以慢一点，先让感受浮上来，再谈判断。";
+    if (charLen(text) < 150) {
+      var tails = SUMMARY_TAILS[topicId] || SUMMARY_TAILS.other;
+      for (var index = 0; index < tails.length && charLen(text) < 150; index += 1) {
+        if (text.indexOf(tails[index]) < 0) text += tails[index];
+      }
+    }
     if (charLen(text) > 250) {
       /* 超长时按整句回退，不做字符硬截断 */
       var trimmed = parts.join("");
@@ -287,24 +318,71 @@
     return text;
   }
 
-  function buildCardNote(entry) {
+  /* 牌面引导词按位置轮换：同一份解读里的三张牌不得用同一个引导词 */
+  var TAIL_GUIDES = {
+    focus: "牌面里，",
+    situation: "画面上，",
+    obstacle: "牌里，",
+    guidance: "图中，",
+    root: "画面深处，",
+    advice: "这张牌里，",
+    outcome: "图上，"
+  };
+
+  function cardDetailTails(card, guide) {
+    var prefix = guide || TAIL_GUIDES.focus;
+    var tails = [];
+    var imagery = String(card.imagery || "");
+    if (imagery) tails.push(prefix + imagery);
+    var clauses = imagery
+      .split(/[；。]/)
+      .map(function (clause) { return clause.trim(); })
+      .filter(Boolean);
+    clauses.forEach(function (clause) {
+      var tail = prefix + clause + "。";
+      if (tails.indexOf(tail) < 0) tails.push(tail);
+    });
+    var keywords = (card.keywords || []).slice(0, 3);
+    if (keywords.length) tails.push(prefix + "关键词是「" + keywords.join("」「") + "」。");
+    if (keywords.length >= 2) tails.push(prefix + "「" + keywords[0] + "」「" + keywords[1] + "」是这张牌最直接的落点。");
+    return tails;
+  }
+
+  function buildCardNote(entry, used) {
     var card = entry.card;
     var meaning = entry.orientation === "upright" ? card.upright : card.reversed;
-    var bridges = POSITION_BRIDGES[entry.position.key] || POSITION_BRIDGES.focus;
     var head = "「" + entry.position.label + "」位置上是" + card.nameZh + "（" + ORIENT[entry.orientation] + "）。";
-    var text = head + meaning + bridges[0];
-    if (charLen(text) > 120) {
-      text = head + meaning + bridges[1];
+    var base = head + meaning;
+    var tails = cardDetailTails(card, TAIL_GUIDES[entry.position.key] || TAIL_GUIDES.focus);
+    var chosen = null;
+    var index;
+    /* 优先选能落在 80–120 且本次解读未用过的牌面细节，不写通用收尾句 */
+    for (index = 0; index < tails.length; index += 1) {
+      var candidate = tails[index];
+      var length = charLen(base + candidate);
+      if (length >= 80 && length <= 120 && !used[candidate]) {
+        chosen = candidate;
+        break;
+      }
     }
-    if (charLen(text) > 120) {
-      text = head + meaning;
+    if (!chosen) {
+      for (index = 0; index < tails.length; index += 1) {
+        if (!used[tails[index]] && charLen(base + tails[index]) <= 120) {
+          chosen = tails[index];
+          break;
+        }
+      }
     }
-    /* 牌义本身较短时（如「力量」40 字）补一句短句，使逐张 ≥80，且不超 120 */
-    var pads = ["先别急着解释它。", "把它放回你的问题里再看一次。", "先看看哪一部分让你有反应。"];
-    for (var index = 0; index < pads.length && charLen(text) < 80; index += 1) {
-      if (charLen(text) + charLen(pads[index]) <= 120) text += pads[index];
+    if (!chosen) {
+      for (index = 0; index < tails.length; index += 1) {
+        if (charLen(base + tails[index]) <= 120) {
+          chosen = tails[index];
+          break;
+        }
+      }
     }
-    return text;
+    if (chosen) used[chosen] = true;
+    return base + (chosen || "");
   }
 
   function relationPhrase(entries) {
@@ -326,47 +404,41 @@
     return "有的向外、有的向内，事情还在两种力量之间找平衡";
   }
 
-  function buildSynthesis(entries, topic, seed) {
+  function buildSynthesis(entries, topic, topicId, seed) {
+    var endings = SYNTHESIS_ENDINGS[topicId] || SYNTHESIS_ENDINGS.other;
+    var ending = pick(endings, seed, 41);
     if (entries.length === 1) {
       var single = entries[0];
-      var core =
+      return (
         "只有一张牌时，没有别的牌可以和它互相解释，所以它更像一个聚焦的提醒。" +
         "「" + single.position.label + "」把注意力收在「" + single.card.keywords[0] + "」这一层，" +
         "提醒你先看见自己此刻的状态，而不是马上给事情下判断。" +
-        "所以它不是要你立刻做决定，而是把这一层摆到你面前。" +
-        topicLine(topic) +
-        "读到这里可以停一下，看看身体先对哪一句有反应。";
-      return core;
+        "它不替你决定，只把这一层摆到你面前。" +
+        ending
+      );
     }
     var parts = [];
     parts.push("这几张牌放在一起，" + patternPhrase(entries) + "。");
     parts.push(
       "「" + entries[0].position.label + "」的「" + entries[0].card.keywords[0] + "」和「" +
-      entries[1].position.label + "」的「" + entries[1].card.keywords[0] + "」放在一起看：" +
-      relationPhrase(entries) + "。"
+        entries[1].position.label + "」的「" + entries[1].card.keywords[0] + "」放在一起看：" +
+        relationPhrase(entries) + "。"
     );
     if (entries.length >= 3) {
       parts.push(
-        "「" + entries[2].position.label + "」的「" + entries[2].card.keywords[0] +
-        "」则提醒你：" + topic.so + "。"
+        "「" + entries[2].position.label + "」的「" + entries[2].card.keywords[0] + "」则提醒你：" + topic.so + "。"
       );
     } else {
-      parts.push(topicLine(topic));
+      parts.push(
+        "「" + entries[1].position.label + "」的「" + entries[1].card.keywords[0] + "」也在提醒你：" + topic.so + "。"
+      );
     }
-    parts.push("所以这组牌更像在说：答案不在牌里，而在你愿意先面对哪一层。");
+    parts.push(ending);
     return parts.join("");
   }
 
-  function buildAction(topic, entries, seed) {
-    var actions = topic.actions;
-    var start = pick(actions, seed, 11);
-    var text = start;
-    var pads = ["做完就停，不用一次把自己修好。", "先做这一步，剩下的慢慢来。", "不用逼自己一次到位。"];
-    for (var index = 0; index < pads.length && charLen(text) < 60; index += 1) {
-      if (charLen(text) + charLen(pads[index]) <= 100) text += pads[index];
-    }
-    if (charLen(text) > 100) text = start;
-    return text;
+  function buildAction(topic, seed) {
+    return pick(topic.actions, seed, 11);
   }
 
   function buildReflection(topic, seed) {
@@ -399,13 +471,14 @@
     if (!entries.length) throw new Error("没有可解读的牌");
     var seed = typeof input.seed === "number" ? input.seed >>> 0 : randomSeed();
 
-    var summary = buildSummary(entries, topic, seed);
+    var summary = buildSummary(entries, topic, topicId, seed);
+    var usedLines = {};
     var cardNotes = entries.map(function (entry) {
-      var text = buildCardNote(entry);
+      var text = buildCardNote(entry, usedLines);
       return { cardId: entry.card.id, positionKey: entry.position.key, text: text };
     });
-    var synthesis = buildSynthesis(entries, topic, seed);
-    var action = buildAction(topic, entries, seed);
+    var synthesis = buildSynthesis(entries, topic, topicId, seed);
+    var action = buildAction(topic, seed);
     var reflection = buildReflection(topic, seed);
 
     return {

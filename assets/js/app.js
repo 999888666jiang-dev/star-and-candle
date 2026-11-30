@@ -333,6 +333,13 @@
     return wrap;
   }
 
+  /* 方法与边界 / 隐私：含 localStorage、API 密钥、公版来源等技术词的句子降为小字，
+     正文只保留人话（设计师第二轮低优先项） */
+  function proseLine(line) {
+    var technical = /localStorage|sessionStorage|\bAPI\b|DeepSeek|api\.deepseek\.com|Wikimedia|GitHub|\bMIT\b|\bOFL\b|公有领域|公版文件|Rider-Waite|商标/.test(String(line));
+    return el("p", { class: "prose__p" + (technical ? " prose__p--technical" : ""), text: line });
+  }
+
   function cardBadge(text) {
     return el("span", { class: "badge", text: text });
   }
@@ -873,7 +880,7 @@
         { class: "prose__section" },
         el("h2", { class: "heading", text: section.title }),
         section.lines.map(function (line) {
-          return el("p", { class: "prose__p", text: line });
+          return proseLine(line);
         })
       );
     });
@@ -970,7 +977,7 @@
               { class: "prose__section" },
               el("h2", { class: "heading", text: section.title }),
               section.lines.map(function (line) {
-                return el("p", { class: "prose__p", text: line });
+                return proseLine(line);
               })
             );
           })
@@ -979,7 +986,7 @@
           "section",
           { class: "prose__section", "aria-labelledby": "clear-title" },
           el("h2", { class: "heading", id: "clear-title", text: copy.clearTitle }),
-          el("p", { class: "prose__p", text: copy.clearDesc }),
+          proseLine(copy.clearDesc),
           el("div", { class: "privacy-actions" }, clearButton),
           confirmRow,
           status
@@ -1340,7 +1347,7 @@
     var mobileStrip = el("div", { class: "reading-strip", "aria-label": copy.summaryAria }, resolvedCards.map(function (item) { return miniCard(item.drawn, item.card, "strip"); }));
 
     function section(title, children, extraClass) {
-      return el("section", { class: "reading-section card-paper" + (extraClass ? " " + extraClass : "") }, el("h2", { class: "heading", text: title }), children);
+      return el("section", { class: "reading-section" + (extraClass ? " " + extraClass : "") }, el("h2", { class: "heading", text: title }), children);
     }
 
     var summarySection = section(copy.sectionTitles.summary, el("p", { class: "reading-summary", text: reading.summary }));
@@ -1375,7 +1382,7 @@
 
     var actionSection = el(
       "section",
-      { class: "reading-section card-paper reading-action" },
+      { class: "reading-section reading-action" },
       el("h2", { class: "heading", text: copy.sectionTitles.action }),
       el("p", { class: "reading-action__text", text: reading.action }),
       el("p", { class: "micro", text: copy.actionNote })
@@ -1383,7 +1390,7 @@
 
     var reflectionSection = el(
       "section",
-      { class: "reading-reflection" },
+      { class: "reading-section reading-reflection" },
       el("h2", { class: "heading", text: copy.sectionTitles.reflection }),
       el("p", { class: "reading-reflection__text", text: reading.reflection }),
       el("p", { class: "micro", text: copy.reflectionNote })
@@ -1495,6 +1502,59 @@
       )
     );
 
+    mobileBar.setAttribute("aria-hidden", "true");
+    mobileBar.inert = true;
+
+    /* 阅读页固定保存条：初始隐藏；进入第三段 / 滚动约 35–50% 后出现；
+       继续向下滚可收起，向上滚或到页尾再出现 */
+    function setupReadingSaveBar(page, bar) {
+      var revealed = false;
+      var visible = false;
+      var lastY = window.scrollY;
+      var sections = page.querySelectorAll(".reading-section");
+
+      function setVisible(next) {
+        if (next === visible) return;
+        visible = next;
+        page.classList.toggle("is-bar-visible", next);
+        bar.inert = !next;
+        if (next) bar.removeAttribute("aria-hidden");
+        else bar.setAttribute("aria-hidden", "true");
+      }
+
+      function update() {
+        var y = window.scrollY;
+        var max = document.documentElement.scrollHeight - window.innerHeight;
+        var progress = max > 0 ? y / max : 1;
+        var direction = y > lastY + 2 ? "down" : y < lastY - 2 ? "up" : "idle";
+        lastY = y;
+        var atBottom = max > 0 ? y >= max - 8 : true;
+        var third = sections[2] || null;
+        var thirdEntered = third ? third.getBoundingClientRect().top <= window.innerHeight * 0.7 : false;
+        if (atBottom) {
+          revealed = true;
+          setVisible(true);
+          return;
+        }
+        if (!revealed) {
+          if (progress >= 0.42 || thirdEntered) {
+            revealed = true;
+            setVisible(true);
+          }
+          return;
+        }
+        if (direction === "down") setVisible(false);
+        else if (direction === "up") setVisible(true);
+      }
+
+      setVisible(false);
+      window.addEventListener("scroll", update, { passive: true });
+      onCleanup(function () {
+        window.removeEventListener("scroll", update);
+      });
+      update();
+    }
+
     var article = el("article", { class: "reading-page" });
     append(article, [
       progressBar,
@@ -1528,6 +1588,7 @@
     /* ≤1024px 时页脚需要为底部固定保存条让出空间（见 app.css .has-reading-bar） */
     document.body.classList.add("has-reading-bar");
     append(app, article);
+    setupReadingSaveBar(article, mobileBar);
   }
 
   function buildAIPanel(reading, resolvedCards) {
@@ -1545,32 +1606,28 @@
     keyInput.value = AI.getKey();
     var startButton = el("button", { class: "btn btn--secondary", type: "button", text: copy.start, disabled: true });
     var clearButton = el("button", { class: "btn btn--ghost", type: "button", text: copy.clear });
-    var body = el("div", { class: "ai-panel__body", hidden: true });
 
     function renderAIResult(value) {
+      var blocks = [
+        { label: copy.resultLabels.summary, text: value.summary, className: "reading-summary" },
+        { label: copy.resultLabels.action, text: value.action, className: "reading-action__text" },
+        { label: copy.resultLabels.reflection, text: value.reflection, className: "reading-reflection__text" }
+      ];
       resultRegion.textContent = "";
-      resultRegion.append(
-        el("h3", { class: "heading", text: copy.resultTitle }),
-        el("p", { class: "micro", text: copy.resultNote }),
-        el("div", { class: "ai-result__block" }, el("h4", { class: "ai-result__label", text: COPY.reading.sectionTitles.summary }), el("p", { class: "reading-summary", text: value.summary })),
-        el(
-          "div",
-          { class: "ai-result__block" },
-          el("h4", { class: "ai-result__label", text: COPY.reading.sectionTitles.cardNotes }),
-          (value.cardNotes || []).map(function (note, index) {
-            var card = resolvedCards[index] ? resolvedCards[index].card : null;
-            var drawn = resolvedCards[index] ? resolvedCards[index].drawn : null;
+      append(
+        resultRegion,
+        [
+          el("h3", { class: "heading", text: copy.resultTitle }),
+          el("p", { class: "micro", text: copy.resultNote }),
+          blocks.map(function (block) {
             return el(
               "div",
-              { class: "ai-result__card" },
-              el("p", { class: "ai-result__card-title", text: card ? card.nameZh + " · " + (drawn ? drawn.position.label : "") : "" }),
-              el("p", { class: "reading-note__text", text: note.text })
+              { class: "ai-result__block" },
+              el("h4", { class: "ai-result__label", text: block.label }),
+              el("p", { class: block.className, text: block.text || "" })
             );
           })
-        ),
-        el("div", { class: "ai-result__block" }, el("h4", { class: "ai-result__label", text: COPY.reading.sectionTitles.action }), el("p", { class: "reading-action__text", text: value.action })),
-        el("div", { class: "ai-result__block" }, el("h4", { class: "ai-result__label", text: COPY.reading.sectionTitles.reflection }), el("p", { class: "reading-reflection__text", text: value.reflection })),
-        el("div", { class: "safety-note ai-disclosure" }, el("p", { text: COPY.aiDisclosure }))
+        ]
       );
     }
 
@@ -1579,12 +1636,6 @@
     }
     keyInput.addEventListener("input", syncStartState);
     syncStartState();
-
-    if (reading.ai) {
-      body.hidden = false;
-      renderAIResult(reading.ai);
-      status.textContent = copy.success;
-    }
 
     startButton.addEventListener("click", function () {
       var key = keyInput.value.trim();
@@ -1608,13 +1659,14 @@
         },
         COPY
       ).then(function (result) {
-        startButton.textContent = copy.start;
         syncStartState();
         if (!result.ok) {
+          startButton.textContent = copy.retry;
           status.textContent = result.message || COPY.errors.network;
           announce(result.message || COPY.errors.network);
           return;
         }
+        startButton.textContent = copy.start;
         reading.ai = result.value;
         reading.mode = "rule+ai";
         updateStoredReading(reading);
@@ -1634,51 +1686,50 @@
       keyInput.focus();
     });
 
-    var toggle = el(
-      "button",
-      {
-        class: "btn btn--secondary ai-panel__toggle",
-        type: "button",
-        "aria-expanded": reading.ai ? "true" : "false",
-        "aria-controls": "ai-panel-body",
-        on: {
-          click: function () {
-            var expanded = toggle.getAttribute("aria-expanded") === "true";
-            toggle.setAttribute("aria-expanded", expanded ? "false" : "true");
-            body.hidden = expanded;
-            if (!expanded) {
-              window.requestAnimationFrame(function () {
-                keyInput.focus();
-              });
-            }
-          }
-        }
-      },
-      icon("info", 16),
-      copy.button
+    var tech = el(
+      "details",
+      { class: "ai-panel__tech" },
+      el("summary", { class: "ai-panel__tech-summary", text: copy.techSummary }),
+      el(
+        "div",
+        { class: "ai-panel__tech-body" },
+        el("p", { class: "micro ai-panel__notice", text: copy.dataNotice }),
+        el("p", { class: "micro", text: copy.keyHint }),
+        el("p", { class: "micro", text: copy.providerNote }),
+        clearButton
+      )
     );
 
-    append(
-      body,
-      [
-        el("p", { class: "ai-panel__intro", text: copy.intro }),
-        el("div", { class: "safety-note ai-panel__notice" }, el("p", { text: copy.dataNotice })),
-        el("label", { class: "field__label", for: "ai-key", text: copy.keyLabel }),
-        keyInput,
-        el("p", { class: "micro", text: copy.keyHint }),
-        el("div", { class: "ai-panel__actions" }, startButton, clearButton),
-        status,
-        resultRegion
-      ]
+    var body = el(
+      "div",
+      { class: "ai-panel__body", id: "ai-panel-body" },
+      el("p", { class: "ai-panel__intro", text: copy.intro }),
+      el("label", { class: "field__label", for: "ai-key", text: copy.keyLabel }),
+      keyInput,
+      el("div", { class: "ai-panel__actions" }, startButton),
+      tech,
+      status,
+      resultRegion
     );
+
+    var details = el(
+      "details",
+      { class: "ai-panel__details", id: "ai-panel-details" },
+      el("summary", { class: "ai-panel__summary", text: copy.entry }),
+      body
+    );
+
+    if (reading.ai) {
+      details.open = true;
+      renderAIResult(reading.ai);
+      status.textContent = copy.success;
+    }
 
     return el(
       "section",
       { class: "ai-panel", id: "ai-panel" },
-      el("h2", { class: "heading", text: "AI 进一步解析（可选）" }),
-      el("p", { class: "micro", text: COPY.reading.aiPanelHint }),
-      toggle,
-      el("div", { id: "ai-panel-body" }, body)
+      el("h2", { class: "heading ai-panel__title", text: copy.panelTitle }),
+      details
     );
   }
 

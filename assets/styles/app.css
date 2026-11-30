@@ -1104,6 +1104,13 @@ textarea {
   color: var(--color-ink-secondary);
 }
 
+/* 技术词句子降为小字，正文保留人话 */
+.prose__p--technical {
+  font-size: var(--text-micro);
+  line-height: var(--leading-micro);
+  color: var(--color-ink-mute);
+}
+
 .faq {
   display: flex;
   flex-direction: column;
@@ -1365,6 +1372,11 @@ textarea {
 }
 
 /* ---------- 我的记录 ---------- */
+/* 1440 列表容器收窄到 840 并居中，避免大卡左侧空 */
+.container.journal-page {
+  max-width: calc(840px + var(--page-pad) * 2);
+}
+
 .journal-page > .micro {
   margin-top: var(--space-lg);
 }
@@ -1481,12 +1493,31 @@ textarea {
 .reading-main {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3xl);
+  gap: 0;
   min-width: 0;
 }
 
-.reading-section {
-  padding: var(--space-xl);
+/* 阅读页去卡片化（B1）：六段是连续文本流，段间只用 1px hairline + 48px 上内边距 */
+.reading-main > .reading-section {
+  padding-block: var(--space-3xl);
+  border-top: 1px solid var(--color-hairline);
+}
+
+.reading-main > .reading-section:first-of-type {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.reading-main > .reading-strip {
+  margin-bottom: var(--space-2xl);
+}
+
+.reading-main > .safety-note {
+  margin-bottom: var(--space-3xl);
+}
+
+.reading-main > .ai-panel {
+  margin-top: var(--space-3xl);
 }
 
 .reading-section > .heading {
@@ -1548,6 +1579,7 @@ textarea {
 
 .reading-action {
   border-left: 2px solid var(--color-primary);
+  padding-left: var(--space-xl);
 }
 
 .reading-action__text {
@@ -1561,8 +1593,8 @@ textarea {
 }
 
 .reading-reflection {
-  padding: var(--space-xl);
   border-left: 2px solid var(--color-primary-ink);
+  padding-left: var(--space-xl);
 }
 
 .reading-reflection > .heading {
@@ -1684,29 +1716,49 @@ textarea {
   display: none;
 }
 
-/* ---------- AI 面板 ---------- */
+/* ---------- AI 面板（安静入口 + details；默认面不出现技术词） ---------- */
 .ai-panel {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-md);
-  padding: var(--space-xl);
-  background-color: var(--color-surface-card);
-  border: 1px solid var(--color-hairline);
-  border-radius: var(--radius-lg);
+  display: block;
+  padding-block: var(--space-3xl);
+  border-top: 1px solid var(--color-hairline);
 }
 
-.ai-panel__toggle {
-  align-self: flex-start;
-  margin-top: var(--space-xs);
+.ai-panel__title {
+  margin-bottom: var(--space-md);
+}
+
+.ai-panel__summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  min-height: var(--tap-min);
+  list-style: none;
+  cursor: pointer;
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  color: var(--color-ink-secondary);
+}
+
+.ai-panel__summary::-webkit-details-marker {
+  display: none;
+}
+
+.ai-panel__summary::after {
+  content: "+";
+  flex: 0 0 auto;
+  color: var(--color-ink-mute);
+}
+
+.ai-panel__details[open] > .ai-panel__summary::after {
+  content: "−";
 }
 
 .ai-panel__body {
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
-  margin-top: var(--space-md);
-  padding-top: var(--space-xl);
-  border-top: 1px solid var(--color-hairline);
+  padding-top: var(--space-lg);
 }
 
 .ai-panel__intro {
@@ -1715,15 +1767,44 @@ textarea {
   color: var(--color-ink-secondary);
 }
 
-.ai-panel__notice p {
-  font-size: var(--text-label);
-  line-height: var(--leading-label);
+.ai-panel__notice {
+  font-size: var(--text-micro);
+  line-height: var(--leading-micro);
+  color: var(--color-ink-mute);
 }
 
 .ai-panel__actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-md);
+}
+
+.ai-panel__tech {
+  border-top: 1px solid var(--color-hairline);
+  padding-top: var(--space-md);
+}
+
+.ai-panel__tech-summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  list-style: none;
+  cursor: pointer;
+  font-size: var(--text-micro);
+  line-height: var(--leading-micro);
+  color: var(--color-ink-mute);
+}
+
+.ai-panel__tech-summary::-webkit-details-marker {
+  display: none;
+}
+
+.ai-panel__tech-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  padding-top: var(--space-sm);
 }
 
 .ai-key {
@@ -1777,10 +1858,6 @@ textarea {
   font-weight: 600;
   line-height: var(--leading-label);
   color: var(--color-ink-secondary);
-}
-
-.ai-disclosure {
-  margin-top: var(--space-md);
 }
 
 /* ---------- 模态 ---------- */
@@ -2525,6 +2602,20 @@ textarea {
     padding: var(--space-md) var(--page-pad);
     background-color: var(--color-canvas);
     border-top: 1px solid var(--color-hairline);
+    /* 默认隐藏；.reading-page.is-bar-visible 才出现（B3：初始隐藏 / 滚动出现 / 向下收起 / 向上与页尾再出现） */
+    transform: translateY(100%);
+    visibility: hidden;
+    transition:
+      transform var(--duration-base) var(--ease-out),
+      visibility 0s linear var(--duration-base);
+  }
+
+  .reading-page.is-bar-visible .reading-mobile-bar {
+    transform: translateY(0);
+    visibility: visible;
+    transition:
+      transform var(--duration-base) var(--ease-out),
+      visibility 0s;
   }
 
   .reading-mobile-bar__secondary {
@@ -2691,6 +2782,11 @@ textarea {
     flex: 1;
   }
 
+  /* 390 首屏不再露半截黑牌背：移动端隐藏 hero 牌堆，1440 保留（设计师第二轮） */
+  .hero__deck {
+    display: none;
+  }
+
   .question-slip {
     padding: var(--space-lg);
   }
@@ -2713,6 +2809,11 @@ textarea {
 
   .reading-head {
     padding-top: var(--space-3xl);
+  }
+
+  /* 390 卡牌详情：牌面缩到 240px 宽（高约 413），让牌名与正逆位进入首屏 */
+  .card-detail__figure {
+    max-width: 240px;
   }
 
   .reading-mobile-bar {
@@ -2747,6 +2848,17 @@ textarea {
 
   .reveal__cards {
     justify-content: flex-start;
+    gap: var(--space-sm);
+    padding-inline: 0;
+  }
+
+  /* 三牌 108 × 3 + 8px gap × 2 = 340，390 下居中放下；超过三张时仍从左侧横滚 */
+  .reveal-card:first-child {
+    margin-left: auto;
+  }
+
+  .reveal-card:last-child {
+    margin-right: auto;
   }
 
   .reveal-card,

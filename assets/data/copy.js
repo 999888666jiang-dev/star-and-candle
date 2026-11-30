@@ -32,9 +32,6 @@
     /* ===== 固定文案（逐字） ===== */
     safety:
       "仅供自我反思与娱乐，不构成医疗、法律、财务或心理建议。塔罗不能替代专业意见。",
-    /* 仅用于「AI 进一步解析」结果面板：此时内容确实由 AI 生成 */
-    aiDisclosure:
-      "这段 AI 进一步解析由 AI 生成。它提供一个新视角，不是结论，也不替你做出决定。",
     crisis:
       "听起来你现在很难受。塔罗帮不了这件事，但有人可以。如果你愿意，请联系身边可信赖的人，或当地的专业心理援助机构。你不需要一个人扛。",
     privacyLine: "你的问题只保存在这台设备上，可以随时删除。",
@@ -204,9 +201,7 @@
       summaryAria: "牌面摘要",
       actionNote: "今天或这周可以试着做的一件小事。",
       reflectionNote: "一个留给你的问题，不急着回答。",
-      progressAria: "阅读进度",
-      aiPanelButton: "用我的 DeepSeek 密钥做进一步解析",
-      aiPanelHint: "可选。不接入也能读完上面的规则解读。"
+      progressAria: "阅读进度"
     },
 
     /* ===== 我的记录 ===== */
@@ -365,25 +360,33 @@
 
     /* ===== 可选 DeepSeek 解析 ===== */
     ai: {
-      button: "用我的 DeepSeek 密钥做进一步解析",
-      buttonHint: "可选。不接入也能读完上面的规则解读。",
-      panelTitle: "用我的 DeepSeek 密钥做进一步解析",
-      intro:
-        "上面的规则解读已经生成。你可以用自己的 DeepSeek 密钥，让 AI 在规则解读之外再做一次解析。",
+      entry: "想再听一个角度？",
+      panelTitle: "再听一个角度（可选）",
+      intro: "不接入也能读完上面的解读。想多一个视角时，用自己的模型再读一次。",
+      techSummary: "会发送什么？",
       dataNotice:
-        "点击「开始解析」后，会把你的问题、话题、牌阵与牌面信息发送给 DeepSeek（api.deepseek.com）。不发送其他内容。",
-      keyLabel: "DeepSeek API 密钥",
-      keyPlaceholder: "sk-…（只保存在当前标签页）",
-      keyHint: "密钥只保存在当前标签页的 sessionStorage，关闭标签页即清除；不会写入记录、网址或日志。",
-      start: "开始解析",
-      starting: "正在请求 DeepSeek…",
-      success: "AI 解析已生成。它是对规则解读的补充，不是结论。",
-      failed: "AI 没有返回可用的解析。规则解读仍然保留，可以再试一次。",
-      needKey: "先填写你的 DeepSeek 密钥。",
+        "会把你的问题、话题、牌阵与牌面信息发送给 DeepSeek（api.deepseek.com）。不发送其他内容。",
+      keyLabel: "模型密钥（只留在这个标签页）",
+      keyPlaceholder: "填写你的密钥",
+      keyHint: "关闭标签页即清除，不会写入记录或日志。",
+      providerNote: "密钥只保存在当前标签页的 sessionStorage；解析请求由你的浏览器直接发送给 DeepSeek。",
+      start: "用自己的模型再读一遍",
+      starting: "正在请求模型…",
+      success: "另一个角度已经生成。它是对规则解读的补充，不是结论。",
+      failed: "AI 这次没有给出可用的内容。规则解读还在，可以再试一次。",
+      parseError: "AI 这次返回的内容格式不对。规则解读还在，可以再试一次。",
+      incompleteError: "AI 这次没有写完整。规则解读还在，可以再试一次。",
+      needKey: "先填写你的模型密钥。",
       clear: "清除密钥",
       cleared: "已清除当前标签页里的密钥。",
-      resultTitle: "AI 进一步解析",
-      resultNote: "以下内容由 DeepSeek 根据你发送的问题与牌面生成，已通过长度与用词校验。",
+      resultTitle: "另一个角度",
+      resultNote: "下面这段由模型生成，供参考，不是结论。",
+      /* AI 结果区独立短标签：不复用六段的编号标题 */
+      resultLabels: {
+        summary: "整体",
+        action: "可以做的",
+        reflection: "留给你的问题"
+      },
       rulePanelTitle: "规则解读",
       retry: "重试",
       close: "收起面板"
