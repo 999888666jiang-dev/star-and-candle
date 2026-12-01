@@ -638,7 +638,7 @@
         positionLabel: item.drawn.position ? item.drawn.position.label : "",
         noteText: note ? note.text : ""
       });
-      var back = el("img", { class: "reveal-card__back", src: "assets/card-back.svg", width: "1000", height: "1720", alt: "", "aria-hidden": "true", decoding: "async" });
+      var back = core.cardBack({ className: "reveal-card__back" });
       back.loading = "eager";
       back.classList.add("reveal-card__back");
       var face = el("img", {

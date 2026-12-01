@@ -323,15 +323,62 @@
     var opts = options || {};
     var img = el("img", {
       class: opts.className || "card-back-img",
-      src: "assets/card-back.svg",
+      src: "assets/card-back-holo.svg",
       width: "1000",
       height: "1720",
       alt: "",
       "aria-hidden": "true",
       decoding: "async"
     });
+    var step = 0;
+    img.addEventListener("error", function () {
+      if (step === 0) {
+        step = 1;
+        img.src = "assets/card-back-holo.png";
+      } else if (step === 1) {
+        step = 2;
+        img.src = "assets/card-back.svg";
+      }
+    });
     img.loading = opts.eager ? "eager" : "lazy";
     return img;
+  }
+
+  /* 正常背面统一使用新「星门」卡背；旧 card-back.svg/png 只作加载失败兜底。 */
+  var HOLO_BACK_IMAGE = (window.STAR_HOLO && window.STAR_HOLO.BACK_IMAGE) || "assets/card-back-holo.svg";
+  var HOLO_MOBILE_MQ = window.matchMedia ? window.matchMedia("(max-width: 768px)") : null;
+
+  function holoCard(card, options) {
+    var opts = options || {};
+    var host = el("div", { class: "holo-host" });
+    var handle = null;
+    var mobile = !!(HOLO_MOBILE_MQ && HOLO_MOBILE_MQ.matches);
+    if (window.STAR_HOLO && typeof window.STAR_HOLO.create === "function") {
+      handle = window.STAR_HOLO.create(host, {
+        image: card.image,
+        backImage: HOLO_BACK_IMAGE,
+        alt: opts.alt || card.nameZh,
+        preset: "gold",
+        foilColor: "#c9a46b",
+        intensity: mobile ? 0.18 : 0.24,
+        scale: mobile ? 0.8 : 0.9,
+        edgeSparkle: mobile ? 0.1 : 0.15,
+        frame: 0,
+        glare: mobile ? 0.15 : 0.2,
+        tiltMax: mobile ? 5 : 8,
+        hoverScale: mobile ? 1 : 1.015,
+        radius: 12,
+        idle: false,
+        shadow: false,
+        flipDuration: mobile ? 480 : 520,
+        hintFront: mobile ? "轻点翻面 · 按住看箔光" : "移动指针看箔光 · 轻点翻面",
+        hintBack: "轻点回到正面"
+      });
+    }
+    if (!handle) {
+      host.append(cardImage(card, { className: "holo-host__fallback", alt: opts.alt || "" }));
+    }
+    return { host: host, handle: handle };
   }
 
   /* ---------------- 共享组件 ---------------- */
@@ -484,6 +531,7 @@
     var state = cardPeekState;
     cardPeekState = null;
     document.removeEventListener("keydown", state.onKeyDown, true);
+    if (state.holo && typeof state.holo.destroy === "function") state.holo.destroy();
     if (state.overlay.parentNode) state.overlay.parentNode.removeChild(state.overlay);
     document.documentElement.classList.remove("has-card-peek");
     setPageInert(false);
@@ -506,16 +554,8 @@
     var titleId = "card-peek-title";
     var closeButton = el("button", { class: "btn btn--icon card-peek__close", type: "button", "aria-label": "关闭牌面检视", on: { click: closeCardPeek } }, icon("x", 20));
     var handle = el("div", { class: "card-peek__grab", "aria-hidden": "true" }, el("span", { class: "card-peek__handle" }));
-    var figure = el(
-      "figure",
-      { class: "card-peek__figure" },
-      cardImage(card, {
-        className: "card-peek__img",
-        alt: card.nameZh + " · " + orientationText,
-        eager: true,
-        sizes: "(max-width: 768px) 52vw, 240px"
-      })
-    );
+    var holo = holoCard(card, { alt: card.nameZh + "，" + orientationText });
+    var figure = el("figure", { class: "card-peek__figure card-peek__figure--holo" }, holo.host);
     var body = el(
       "div",
       { class: "card-peek__body" },
@@ -591,14 +631,14 @@
     handle.addEventListener("pointerup", endHandleDrag);
     handle.addEventListener("pointercancel", endHandleDrag);
 
-    cardPeekState = { overlay: overlay, previousFocus: previousFocus, trigger: options.trigger || null, scrollY: scrollY, onKeyDown: trapFocus };
+    cardPeekState = { overlay: overlay, previousFocus: previousFocus, trigger: options.trigger || null, scrollY: scrollY, holo: holo.handle, onKeyDown: trapFocus };
     document.body.append(overlay);
     document.documentElement.classList.add("has-card-peek");
     setPageInert(true);
     document.addEventListener("keydown", trapFocus, true);
     window.requestAnimationFrame(function () {
       overlay.classList.add("is-open");
-      closeButton.focus({ preventScroll: true });
+      panel.focus({ preventScroll: true });
     });
   }
 
@@ -1328,6 +1368,13 @@
     else meta.push({ wands: "权杖", cups: "圣杯", swords: "宝剑", pentacles: "星币" }[card.suit] || "小阿卡纳");
     if (card.element) meta.push("元素 · " + card.element);
     if (card.planet) meta.push("行星 · " + card.planet);
+    var holo = holoCard(card, { alt: card.nameZh + " · " + card.nameEn });
+    if (holo.handle) {
+      onCleanup(function () {
+        holo.handle.destroy();
+      });
+    }
+    var figure = el("div", { class: "card-detail__figure card-detail__figure--holo" }, holo.host);
     append(
       app,
       el(
@@ -1337,7 +1384,7 @@
         el(
           "div",
           { class: "card-detail__layout" },
-          el("div", { class: "card-detail__figure" }, cardImage(card, { className: "card-detail__img", eager: true, alt: card.nameZh + " · " + card.nameEn, sizes: "(max-width: 768px) 80vw, 360px" })),
+          figure,
           el(
             "div",
             { class: "card-detail__body" },

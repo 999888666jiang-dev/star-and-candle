@@ -58,6 +58,7 @@ python -m http.server 8000
 - **牌背**：本站自绘的星盘 SVG，原始文件与静态兜底 PNG 一并包含在 `assets/card-back.svg`、`assets/card-back.png`。
 - **牌义与数据**：站内牌义为原创改写，事实基础来自 1910 年 A. E. Waite《The Pictorial Key to the Tarot》的公版原文与传统韦特牌义；数据结构整理时参考了 ekelen/tarot-api、MarketingPipeline/Tarot.js（MIT）、LindseyB/tarot-api（MIT）、omararafah50/tarotui（MIT）与 krates98/tarotcardapi 等公开项目。
 - **字体**：Fraunces 与 Inter，SIL Open Font License 1.1；许可全文见 `assets/fonts/OFL-Fraunces.txt`、`assets/fonts/OFL-Inter.txt`。
+- **全息卡牌交互**：原生 WebGL2/CSS 移植参考 React Bits 的 HoloCard（https://reactbits.dev/components/holo-card），版权归 David Haz，MIT + Commons Clause；许可全文见 `assets/THIRD_PARTY_NOTICES.md`。本站未引入 React 运行时，也未单独售卖或再分发该组件。
 
 ## 浏览器与可访问性
 

@@ -2084,6 +2084,16 @@ html.has-card-peek {
   background-color: var(--color-surface-raised);
 }
 
+.card-peek__panel:focus {
+  outline: none;
+}
+
+.card-peek__close:focus-visible {
+  outline: 1px solid color-mix(in srgb, var(--color-brass) 78%, transparent);
+  outline-offset: 1px;
+  color: var(--color-ink);
+}
+
 .card-peek__grab {
   display: none;
 }
@@ -2111,6 +2121,47 @@ html.has-card-peek {
   height: 100%;
   object-fit: contain;
   border-radius: var(--radius-md);
+}
+
+/* HoloCard 容器：卡面自带圆角/阴影，外包不再加纸面内框 */
+.card-peek__figure.card-peek__figure--holo {
+  width: 240px;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  aspect-ratio: auto;
+}
+
+.card-detail__figure.card-detail__figure--holo {
+  width: 100%;
+  max-width: 360px;
+  padding: 0;
+  border: 0;
+  background: none;
+  aspect-ratio: auto;
+}
+
+@media (max-width: 768px) {
+  .card-peek__figure.card-peek__figure--holo {
+    width: 220px;
+  }
+
+  .card-detail__figure.card-detail__figure--holo {
+    width: 320px;
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .card-peek__figure.card-peek__figure--holo {
+    width: 200px;
+  }
+
+  .card-detail__figure.card-detail__figure--holo {
+    width: 280px;
+    max-width: 100%;
+  }
 }
 
 .card-peek__body {
