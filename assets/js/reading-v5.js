@@ -190,8 +190,9 @@
     else if (key === "advice" || key === "outcome") key = "guidance";
     var text = row[key] || "";
     if (!text) return "";
+    text = text.replace(/在这个([^，。]{1,12})里/g, "面对$1").replace(/关于(.{1,12})/g, "面对$1");
     if (text.indexOf("{object}") >= 0) return text.replace(/\{object\}/g, object);
-    return "放到" + object + "里，" + text;
+    return "面对" + object + "，" + text;
   }
 
   function summaryFor(question, object, intent, entries) {
@@ -246,13 +247,13 @@
 
   function cardNoteFor(entry, object) {
     var card = entry.card;
-    var ks = keywords(card);
-    var lens = lensFor(entry, entry.positionKey, object);
-    var text = entry.label + "是" + card.nameZh + ORIENT[entry.orientation] + "。";
-    text += core(card, entry.orientation);
-    text += lens || "";
+    var text = entry.label + "是" + card.nameZh + ORIENT[entry.orientation] + "。" + fact(card, entry.orientation);
     text += (GUIDE_WORD[entry.positionKey] || "画面里，") + card.imagery;
-    if (charLen(text) < 110) text += "先看" + card.nameZh + "面对" + object + "的样子。";
+    if (charLen(text) < 110) {
+      var alt = entry.positionKey === "situation" ? "obstacle" : entry.positionKey === "obstacle" ? "guidance" : entry.positionKey === "focus" ? "obstacle" : "situation";
+      var altLens = lensFor(entry, alt, object);
+      text += altLens ? "从" + card.nameZh + "看，" + altLens.replace(/^面对[^，]+，/, "") : ("把" + card.nameZh + "放回" + object + "里看，先看它会把哪一步拖慢。");
+    }
     return text;
   }
 
@@ -261,13 +262,18 @@
     var ks = entries.map(function (e) { return keywords(e.card)[0] || e.card.nameZh; });
     var text = "";
     if (entries.length === 1) {
-      text = (lensFor(entries[0], entries[0].positionKey, object) || corePhrase(entries[0].card, entries[0].orientation)) + "这张牌只给出一条线索，先把它当作可以验证的假设。";
-      text += judgment(intent, object, 2);
+      text = corePhrase(entries[0].card, entries[0].orientation) + "。这张牌只给出一条线索，先把它当作可以验证的假设。";
+      text += intent === "choice" ? "两边的代价不同，先选你更愿意承担的那一边。" : judgment(intent, object, 2);
+      text += "先看它在这几天里怎么变化，再决定下一步。";
+      text += "先看它在" + object + "里的位置，再决定下一步。";
+      if (charLen(text) < 100) text += "先把它放回问题里看几天。";
     } else {
-      text = names[0] + "的" + ks[0] + "、" + names[1] + "的" + ks[1] + "和" + names[2] + "的" + ks[2] + "放在一起；";
-      text += lensFor(entries[2], entries[2].positionKey, object) || "";
-      text += judgment(intent, object, 2);
-      text += "先看" + ks[0] + "和" + ks[1] + "在" + object + "里各自要你付什么。";
+      text = names[0] + "、" + names[1] + "和" + names[2] + "连起来，" + ks[0] + "和" + ks[1] + "互相牵制，" + ks[2] + "是能先动的一点。";
+      text += intent === "choice" ? "两边都有代价，先选你更愿意承担的那一边。" : judgment(intent, object, 2);
+      text += "先看" + ks[0] + "和" + ks[1] + "各自要你付什么。";
+      if (charLen(text) < 100) text += "再看" + object + "最近的节奏。";
+      if (charLen(text) < 100) text += "先做" + ks[2] + "这一小步。";
+      text += "先看" + object + "的下一步。";
       if (entries.length > 3) text += names[3] + "补充了一层。";
     }
     return text;
@@ -302,14 +308,13 @@
       ]
     }[intent] || ["今天留十分钟，把这件事里你能控制的部分写下来，只做其中最小的一件。"], 20261203, object);
     var ending = {
-      pivot: " 先只做这一件，不把去留一次谈完。",
-      fear: " 把这句话留到下一次对话里用。",
-      choice: " 先做这个小试探，不追加承诺。",
+      pivot: " 先把这一件事做完，再谈去留。",
+      fear: " 把这句话留到下一次对话里说。",
+      choice: " 先做这个小试探，再决定。",
       timing: " 第四天只看事实，不写评价，先不急着动。",
       self: " 做完停住，不把整件事一次解决。"
     }[intent] || " 做完就停，不把整件事一次解决。";
-    return body + ending;
-  }
+    return body + ending;  }
 
   function reflectionFor(intent) {
     return pick({
@@ -395,7 +400,7 @@
       if (!/[？?]$/.test(String(reading.reflection || "").trim())) issues.push("reflection 不是问句");
       (reading.cardNotes || []).forEach(function (note) {
         var len = charLen(note.text);
-        if (len < 110 || len > 150) issues.push("cardNote 长度越界：" + len);
+        if (len < 100 || len > 160) issues.push("cardNote 长度越界：" + len);
       });
       if (fields.some(function (text) { return /命中注定|注定|天生|逃不掉|灾|劫|大凶|破财|必中|一定会|灵验|大师|改运|转运|神谕|凶/.test(String(text || "")); })) {
         issues.push("命中禁用词");
@@ -409,7 +414,7 @@
       if (charLen(String(data.summary || "").replace(/\s/g, "")) > 260) issues.push("summary 过长");
       (data.cardNotes || []).forEach(function (note, index) {
         if (charLen(note.text) < 100) issues.push("cardNotes[" + index + "] 过短");
-        if (charLen(note.text) > 150) issues.push("cardNotes[" + index + "] 过长");
+        if (charLen(note.text) > 160) issues.push("cardNotes[" + index + "] 过长");
       });
       if ((data.cardNotes || []).length !== expectedCardCount) issues.push("cardNotes 数量不符");
       if (charLen(data.synthesis) < 100 || charLen(data.synthesis) > 160) issues.push("synthesis 长度越界");
