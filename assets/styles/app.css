@@ -3334,3 +3334,381 @@ html.has-card-peek {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 }
+
+
+/* ============================================================
+   第五轮仪式：真实切牌 / 双叠展开 / 点选
+   ============================================================ */
+
+.ritual {
+  --ritual-cut-settle: 420ms;
+  --ritual-spread: 520ms;
+  --ritual-select: 220ms;
+  --ritual-rebound: 160ms;
+  --ritual-card-w: 150px;
+  --ritual-card-h: 258px;
+  --ritual-cut-offset: 88px;
+  --layer: 0;
+  --fan-row-gap: 28px;
+  --fan-card-w: 84px;
+  --fan-card-h: 144px;
+  --slot-x: 0px;
+  --angle: 0deg;
+  overflow-x: hidden;
+}
+
+.ritual.is-reduce {
+  --ritual-cut-settle: 120ms;
+  --ritual-spread: 120ms;
+  --ritual-select: 120ms;
+  --ritual-rebound: 80ms;
+}
+
+.ritual__deck-wrap {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.ritual__deck {
+  position: relative;
+  width: min(100%, calc(var(--ritual-card-w, 150px) + var(--ritual-cut-offset, 88px) * 2 + 56px));
+  height: calc(var(--ritual-card-h, 258px) + 42px);
+  aspect-ratio: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: none;
+  overscroll-behavior: contain;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  will-change: transform;
+}
+
+.ritual__deck[aria-disabled="true"] {
+  cursor: default;
+}
+
+.ritual__deck:focus-visible {
+  outline: 1px solid color-mix(in srgb, var(--color-brass) 78%, transparent);
+  outline-offset: 4px;
+}
+
+.ritual__stack--combined {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: var(--ritual-card-w, 150px);
+  height: var(--ritual-card-h, 258px);
+  inset: auto;
+  transform: translateX(-50%);
+  transition: opacity var(--duration-slow) var(--ease-out);
+}
+
+.ritual__stack--combined .ritual__back {
+  border-radius: var(--radius-lg);
+}
+
+.ritual__cut-scene {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--duration-slow) var(--ease-out);
+}
+
+.ritual[data-phase="cut-ready"] .ritual__cut-scene,
+.ritual[data-phase="cut-settling"] .ritual__cut-scene,
+.ritual[data-phase="cut-done"] .ritual__cut-scene {
+  opacity: 1;
+  visibility: visible;
+}
+
+.ritual[data-phase="cut-ready"] .ritual__stack--combined,
+.ritual[data-phase="cut-settling"] .ritual__stack--combined,
+.ritual[data-phase="cut-done"] .ritual__stack--combined {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.ritual__half {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--ritual-card-w, 150px);
+  height: var(--ritual-card-h, 258px);
+  transform: translateX(-50%);
+  transition: transform var(--ritual-cut-settle) var(--ease-out);
+}
+
+.ritual[data-phase="cut-settling"] .ritual__half--upper,
+.ritual[data-phase="cut-done"] .ritual__half--upper {
+  transform: translateX(calc(-50% - var(--ritual-cut-offset, 88px))) translateY(-10px) rotate(-1.5deg);
+}
+
+.ritual[data-phase="cut-settling"] .ritual__half--lower,
+.ritual[data-phase="cut-done"] .ritual__half--lower {
+  transform: translateX(calc(-50% + var(--ritual-cut-offset, 88px))) translateY(10px) rotate(1.5deg);
+}
+
+.ritual__pile-card {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-canvas);
+  transform: translate(calc(var(--layer, 0) * 0.7px), calc(var(--layer, 0) * -1.1px));
+}
+
+.ritual__pile-card .ritual__back-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.ritual__pile-label {
+  position: absolute;
+  left: 50%;
+  z-index: 2;
+  padding: 0;
+  color: var(--color-ink-mute);
+  font-size: var(--text-micro);
+  line-height: var(--leading-micro);
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-50%);
+  transition: opacity var(--duration-slow) var(--ease-out);
+}
+
+.ritual__half--upper .ritual__pile-label {
+  top: -22px;
+}
+
+.ritual__half--lower .ritual__pile-label {
+  bottom: -22px;
+}
+
+.ritual[data-phase="cut-done"] .ritual__pile-label {
+  opacity: 1;
+}
+
+.ritual__cut-rail {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(-50%);
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+
+.ritual[data-phase="cut-ready"] .ritual__cut-rail {
+  opacity: 1;
+  visibility: visible;
+}
+
+.ritual__cut-tick {
+  display: block;
+  width: 2px;
+  height: 10px;
+  background-color: var(--color-hairline);
+  transition: background-color var(--duration-fast) var(--ease-out), height var(--duration-fast) var(--ease-out), width var(--duration-fast) var(--ease-out);
+}
+
+.ritual__cut-tick.is-lit {
+  width: 8px;
+  height: 12px;
+  background-color: var(--color-primary);
+}
+
+.ritual__deck.is-pressed .ritual__half--upper {
+  cursor: grabbing;
+}
+
+.ritual__deck.is-dragging .ritual__half--upper {
+  cursor: grabbing;
+}
+
+.ritual__fans {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--fan-row-gap, var(--space-lg));
+  width: 100%;
+}
+
+.ritual__fan-row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.ritual__fan-label {
+  align-self: flex-start;
+  padding-inline: var(--space-sm);
+  margin-bottom: var(--space-xs);
+  color: var(--color-ink-mute);
+}
+
+.ritual__fan {
+  position: relative;
+  margin-inline: auto;
+}
+
+.ritual__fan-card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--fan-card-w);
+  height: var(--fan-card-h);
+  padding: 0;
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-md);
+  background-color: var(--color-canvas);
+  overflow: hidden;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateX(var(--slot-x)) translateY(16px) scale(0.94);
+  transform-origin: 50% 100%;
+  transition:
+    transform var(--ritual-spread) var(--ease-out),
+    opacity var(--ritual-spread) var(--ease-out);
+  will-change: transform, opacity;
+}
+
+.ritual__fans.is-open .ritual__fan-card {
+  opacity: 1;
+  transform: translateX(var(--slot-x)) rotate(var(--angle));
+}
+
+.ritual__fan-card .ritual__back-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.ritual__fan-card:focus-visible {
+  outline: 1px solid color-mix(in srgb, var(--color-brass) 82%, transparent);
+  outline-offset: -1px;
+}
+
+.ritual__fan-card.is-picked {
+  border: 1px dashed color-mix(in srgb, var(--color-brass) 55%, transparent);
+  background: none;
+  cursor: default;
+  pointer-events: none;
+}
+
+.ritual__fan-card.is-picked .ritual__back-img {
+  opacity: 0;
+}
+
+.ritual__tray-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+  width: 100%;
+}
+
+.ritual__tray {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--space-sm);
+  min-height: 64px;
+  width: 100%;
+}
+
+.ritual__tray-card {
+  width: min(60px, 14vw);
+  aspect-ratio: 1 / 1.72;
+  padding: 0;
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-md);
+  background-color: var(--color-canvas);
+  overflow: hidden;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    transform var(--ritual-select) var(--ease-out),
+    opacity var(--ritual-select) var(--ease-out);
+}
+
+.ritual__tray-card.is-in {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.ritual__tray-card .ritual__back-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.ritual__tray-card:focus-visible {
+  outline: 1px solid color-mix(in srgb, var(--color-brass) 82%, transparent);
+  outline-offset: -1px;
+}
+
+.ritual__tray.is-locked .ritual__tray-card {
+  opacity: 0.78;
+  cursor: default;
+}
+
+.ritual__flight-card {
+  position: fixed;
+  z-index: 5;
+  display: block;
+  overflow: hidden;
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-md);
+  background-color: var(--color-canvas);
+  pointer-events: none;
+  transition:
+    transform var(--ritual-select) var(--ease-out),
+    opacity var(--ritual-select) var(--ease-out);
+}
+
+.ritual__flight-card .ritual__back-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.ritual__count {
+  min-height: var(--leading-micro);
+}
+
+.ritual.is-reduce .ritual__half,
+.ritual.is-reduce .ritual__tray-card,
+.ritual.is-reduce .ritual__fan-card {
+  transition-duration: 120ms;
+}
+
+.ritual.is-reduce .ritual__fan-card,
+.ritual.is-reduce .ritual__fans.is-open .ritual__fan-card {
+  transform: translateX(var(--slot-x));
+  transform-origin: 50% 50%;
+}
+
+.ritual.is-reduce .ritual__fans.is-open .ritual__fan-card {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ritual.is-reduce .ritual__half,
+  .ritual.is-reduce .ritual__fan-card,
+  .ritual.is-reduce .ritual__tray-card {
+    transition-duration: 120ms !important;
+  }
+}

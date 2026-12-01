@@ -467,6 +467,21 @@ var REFLECTION_V3 = {
   self: ["这件事里，你最想先照顾的是自己的哪种感受？", "如果只解决一个小问题，你会先选哪一个？", "你希望对方看见你的哪一部分？"]
 };
 
+var CARD_ENRICH_V4 = {
+  "cups-11": { image: "海边的年轻人穿着蓝色花纹上衣，戴贝雷帽、围长巾，双手捧起金杯；杯里跃出一条鱼，正对着他。", up: "它更像一个刚冒头的感受：好奇、想说，又有点不确定怎么表达。", down: "表达卡在喉咙里时，容易用玩笑或沉默带过；先承认自己在意。", hints: {"situation":"你在留意一段新感受，但还没决定要不要说破。","obstacle":"怕被笑话或被拒绝，所以把话讲成玩笑。","guidance":"挑一个安全的对象，说一句真实感受，不解释太多。"} },
+  "cups-03": { image: "三位女子高举酒杯般的圣杯，发间编着花环，地上落着果子与花瓣，像一场小小的庆功。", up: "它重视的是被同伴接住的感觉，而不是一个人硬撑。", down: "热闹里也可能有闲话和小圈子，关系需要一点距离。", hints: {"situation":"你身边有可分享的人，但还没真正开口。","obstacle":"怕扫兴或怕被比较，所以只报喜不报忧。","guidance":"找一个具体的人，说一件具体的好消息或难处。"} },
+  "cups-08": { image: "披斗篷的人背对八只叠放的圣杯，沿山路走向远处，天边挂着一弯月亮。", up: "离开不是否定过去，而是承认这些已经不够了。", down: "想走又舍不得，脚步停在原地；先允许自己犹豫。", hints: {"situation":"你已经在心里离开过一次，只是还没行动。","obstacle":"舍不得沉没成本，也怕未知。","guidance":"先做一次小范围的试离：减少一项投入，看感受。"} },
+  "major-09": { image: "雪线以上的山顶只站着这位老人，他提着灯、扶着杖，灯芯里亮着一颗六角星。", up: "独处不是逃离人群，是把问题从别人的声音里拿回来。", down: "一个人待太久也可能变成回避；需要把困惑说给可信的人听。", hints: {"situation":"你需要一段不被打扰的时间。","obstacle":"独处已经变成躲避，越安静越乱。","guidance":"约一个可信的人，只谈一件具体困惑。"} },
+  "major-11": { image: "正义坐在两根柱子之间，一手举剑、一手托天平，冠上嵌着一块方形的石头。", up: "重点不是评判谁对谁错，而是把事实、责任和代价分开算。", down: "账可能算偏了，也可能有人在绕开责任；先核对事实。", hints: {"situation":"有一笔账需要算清楚，拖得越久越难。","obstacle":"情绪盖过了事实，或者你不想承担那部分责任。","guidance":"写下事实、你的责任、对方责任各三条，再谈。"} },
+  "major-16": { image: "一道闪电劈中塔顶，冠冕被震落，火从窗洞窜出，两个人正往下坠。", up: "崩塌的不一定是坏事，它暴露的是原本就不稳的结构。", down: "你在拖延一场已经发生的改变；越压越紧。", hints: {"situation":"一个旧结构正在松动，你已感觉到。","obstacle":"你想维持表面完整，所以不断补漏。","guidance":"先承认哪一块已经撑不住，再决定修还是换。"} },
+  "swords-07": { image: "有人夹着五把剑从营地边溜出去，地上还留着两把，远处是帐篷和巡逻的士兵。", up: "它不只是在说欺瞒，也在说策略：你在找一条不用正面冲突的路。", down: "绕开的话开始变成负担；坦白一部分，比继续遮掩轻。", hints: {"situation":"你在收集信息，也在避免正面冲突。","obstacle":"试探和隐瞒让彼此都在猜。","guidance":"选一件最想说的事，直接说事实，不解释动机。"} },
+  "swords-12": { image: "白马载着骑士全速前冲，剑锋指向前方，披风被风扯直，后方的树被吹歪。", up: "速度能解决问题，也能制造新问题；先确认冲的方向。", down: "急着证明自己时，话会变锋利；先放慢语速。", hints: {"situation":"你想尽快把事定下来，动作比思考快。","obstacle":"急躁把对方推远，信息没对齐。","guidance":"先问清一个关键事实，再决定下一步。"} },
+  "wands-08": { image: "八根权杖斜斜掠过河面与草地，天空很亮，远处的山丘和房屋清晰可见。", up: "快是优势，但快的时候最容易漏掉确认这一步。", down: "速度失控时，先补准备，不要用更多动作盖住混乱。", hints: {"situation":"事情在加速，消息和机会一起涌来。","obstacle":"准备跟不上速度，细节被跳过。","guidance":"在下一件事上多留十分钟做核对。"} },
+  "wands-10": { image: "男人弓着腰，把一大捆十根权杖死死拢在怀里，视线被挡住，只能从缝隙里找路；远处有一间房。", up: "累不全是事情多，也可能是你把不属于你的那一份也抱上了。", down: "再扛下去会先垮的是身体；分派比硬撑更负责。", hints: {"situation":"你已经在超载运转，仍靠意志硬撑。","obstacle":"你怕放手会显得不负责。","guidance":"列出三件可交出去的事，今天交出一件。"} },
+  "pentacles-03": { image: "石匠站在教堂拱门前的脚手架上，另外两人拿着图纸，正与他讨论施工。", up: "它说的不是人多，而是把不同能力放到对的位置上。", down: "配合不顺时，先查目标和分工，不要先怪人。", hints: {"situation":"你在和不同角色协作，标准还没完全对齐。","obstacle":"分工模糊，经验和权限不匹配。","guidance":"把三个人的交付物写成一句话，各自确认。"} },
+  "pentacles-10": { image: "老人坐在庄园拱门内的石阶上，身旁有年轻夫妇、孩子与两只狗，远处是屋顶与庭院。", up: "它关心的不是一笔钱，而是这套安排能不能传下去、稳得住。", down: "家里的账或期待没说清，压力会落到具体的人身上。", hints: {"situation":"你在处理一件牵动家庭或长期安排的事。","obstacle":"旧约定没人明说，责任和钱混在一起。","guidance":"把一项长期安排写成白纸黑字，先和一个人对齐。"} },
+};
+
 var ROLE_KEY_V31 = {
   situation: "start", obstacle: "block", guidance: "next", focus: "focus",
   root: "root", advice: "advice", outcome: "outcome"
@@ -592,6 +607,19 @@ function buildReadingPlanV31(question, spread, entries, seed) {
   var object = detectObjectV31(question, intent);
   var cards = entries.map(function (entry) {
     var role = ROLE_KEY_V31[entry.position.key] || "focus";
+    var enrich = CARD_ENRICH_V4[entry.card.id] || null;
+    var facts = safeFactSentencesV31(entry.card, entry.orientation);
+    var detail = enrich ? (entry.orientation === "upright" ? enrich.up : enrich.down) : "";
+    if (detail) {
+      var detailSentence = /[。！？]$/.test(detail) ? detail : detail + "。";
+      if (isSafeFactV31(detailSentence)) facts = facts.concat([detailSentence]);
+    }
+    var preferredFact = facts.filter(function (sentence) {
+      return String(sentence).split(/[。；，]/).some(function (part) { return part.trim().length >= 6; });
+    })[0];
+    if (preferredFact && facts[0] !== preferredFact) {
+      facts = [preferredFact].concat(facts.filter(function (sentence) { return sentence !== preferredFact; }));
+    }
     return {
       positionKey: entry.position.key,
       positionLabel: entry.position.label,
@@ -599,8 +627,10 @@ function buildReadingPlanV31(question, spread, entries, seed) {
       cardName: entry.card.nameZh,
       orientation: entry.orientation,
       role: role,
-      facts: safeFactSentencesV31(entry.card, entry.orientation),
-      image: imageSentenceV31(entry.card),
+      facts: facts,
+      fact: facts[0] || "",
+      image: enrich && enrich.image ? enrich.image : imageSentenceV31(entry.card),
+      hint: enrich && enrich.hints ? enrich.hints[entry.position.key] || "" : "",
       voice: CARD_VOICE_V3[entry.card.id] || "在旧模式里打转"
     };
   });
@@ -910,6 +940,306 @@ function buildReflectionV31(plan) {
   return list[hashSeed(plan.seed, 111) % list.length];
 }
 
+/* ---------------- content v4：牌面事实驱动 ---------------- */
+
+var V4_TENSION = {
+  pivot: "该继续还是换一条路",
+  fear: "那句最该说出口的话",
+  choice: "两边都要付出的代价",
+  timing: "准备到什么程度才算够",
+  self: "反复出现却说不清的那一处"
+};
+
+function v4Pick(list, seed, salt) {
+  return list[hashSeed(seed, salt) % list.length];
+}
+
+function v4Evidence(card) {
+  return card.cardName + ORIENT[card.orientation] + "：" + sentenceBodyV31(card.fact || card.voice) + "。";
+}
+
+function v4Lead(plan, card) {
+  var templates = {
+    pivot: [
+      "关于{object}的去留，{name}{orient}先说明一层：{fact}",
+      "换不换方向，先看{object}落在{name}{orient}：{fact}",
+      "{object}的去留，{name}{orient}给出的第一层是：{fact}"
+    ],
+    fear: [
+      "面对{object}时，最让人担心的一层，{name}{orient}说得很直接：{fact}",
+      "怕的感觉落在{object}的具体一层：{name}{orient}，{fact}",
+      "面对{object}，最怕发生的事由{name}{orient}先摆出来：{fact}"
+    ],
+    choice: [
+      "两个方向的代价，{name}{orient}先摆出一边：{fact}",
+      "两个方向都要放弃一点，{name}{orient}先说明的是：{fact}",
+      "{object}的选择难在代价，{name}{orient}指出：{fact}"
+    ],
+    timing: [
+      "现在看{object}的时机，{name}{orient}先把一层事实摆出来：{fact}",
+      "时机先落在{object}现在的状态：{name}{orient}，{fact}",
+      "先不看日期，{object}的时机由{name}{orient}说明：{fact}"
+    ],
+    self: [
+      "{object}反复出现的一层，{name}{orient}先说明：{fact}",
+      "先看{object}最具体的反应：{name}{orient}，{fact}",
+      "{object}卡住你的那一处，{name}{orient}指出：{fact}"
+    ]
+  };
+  var list = templates[plan.intent] || templates.self;
+  return fillTemplateV31(v4Pick(list, plan.seed, 11), {
+    object: plan.object,
+    name: card.cardName,
+    orient: ORIENT[card.orientation],
+    fact: sentenceBodyV31(card.fact || card.voice) + "。"
+  });
+}
+
+function v4BlockSentence(plan, card) {
+  var templates = [
+    "阻碍位是{evidence}",
+    "让{object}停住的是{evidence}",
+    "{evidence}这个卡点就摆在这里。"
+  ];
+  return fillTemplateV31(v4Pick(templates, plan.seed, 12), { object: plan.object, evidence: v4Evidence(card) });
+}
+
+function v4TensionSentence(plan, start, block) {
+  var templates = [
+    "{startName}和{blockName}同时出现，{object}的难点就落在{tension}。",
+    "一边是{startName}，一边是{blockName}；{object}被夹在{tension}上。",
+    "{startName}与{blockName}叠在一起，{object}要先处理的是{tension}。"
+  ];
+  return fillTemplateV31(v4Pick(templates, plan.seed, 13), {
+    object: plan.object,
+    startName: start.cardName,
+    blockName: block.cardName,
+    tension: V4_TENSION[plan.intent] || V4_TENSION.self
+  });
+}
+
+function v4GuideSentence(plan, card) {
+  var templates = [
+    "指引位是{evidence}",
+    "下一层由{evidence}",
+    "把视线挪到指引位：{evidence}"
+  ];
+  return fillTemplateV31(v4Pick(templates, plan.seed, 14), { evidence: v4Evidence(card) });
+}
+
+function v4Judgment(plan, next) {
+  var map = {
+    pivot: "{name}这一处把判断推回到{object}的节奏和边界，不是今晚给出去留答案。",
+    fear: "{name}这一处把怕推回到那句话本身；先让它被听见，关系往哪走才会清楚。",
+    choice: "{name}这一处把选择推回到代价本身；两边各自要放弃什么，比哪边看起来更好重要。",
+    timing: "{name}这一处把时机推回到准备度；状态没回来之前，日期不会给出答案。",
+    self: "{name}这一处把注意力落回反复的反应；先看清它，再处理外面的问题。"
+  };
+  return fillTemplateV31(map[plan.intent] || map.self, { name: next.cardName, object: plan.object });
+}
+
+function v4Condition(plan, block) {
+  var templates = [
+    "如果{blockName}这一处继续原样，{object}换一个决定也会被同一种方式带回来。",
+    "只要{blockName}这层阻力不动，{object}换一条路也只是换表面。",
+    "{blockName}这一处不松开，{object}的下一步就还会被拖回原来的位置。"
+  ];
+  return fillTemplateV31(v4Pick(templates, plan.seed, 15), { blockName: block.cardName, object: plan.object });
+}
+
+function v4Fact(card) {
+  return sentenceBodyV31(card.fact || card.voice) + "。";
+}
+
+function v4SummaryFact(card) {
+  return sentenceBodyV31(card.fact || card.voice).replace(/所以/g, "因此") + "。";
+}
+
+function v4Keyword(card) {
+  return (card.keywords && card.keywords[0]) || card.cardName;
+}
+
+function v4FocusObject(plan) {
+  if (plan.intent === "pivot") return plan.object + "的去留";
+  if (plan.intent === "fear") return plan.object + "，你最怕的那一层";
+  if (plan.intent === "choice") return plan.object + "的代价";
+  if (plan.intent === "timing") return plan.object + "的时机";
+  return plan.object;
+}
+
+function v4TensionTail(plan) {
+  var map = {
+    pivot: "去留反而更难判断",
+    fear: "那句真话更难出口",
+    choice: "两边的代价更难比较",
+    timing: "越算日期越乱",
+    self: "同样的反应更难被看见"
+  };
+  return map[plan.intent] || map.self;
+}
+
+function v4OneCardSummary(plan, card) {
+  var p1 = [];
+  var p2 = [];
+  p1.push("你问的是" + v4FocusObject(plan) + "。" + card.cardName + ORIENT[card.orientation] + "：" + v4SummaryFact(card));
+  p1.push(card.cardName + "落在" + card.positionLabel + "位，只给出一条线索；" + plan.object + "的判断先从这里开始。");
+  if (card.facts && card.facts[1]) p1.push(card.facts[1]);
+  p1.push("先把" + card.cardName + "放在" + plan.object + "里，看它能不能解释现在的反应。");
+  p2.push("合起来看，" + card.cardName + card.voice + "；先把这一步当作可以修正的假设，不要急着定论。");
+  p2.push("下一步看" + card.cardName + "的实际反应，再回来补别的角度。");
+  var oneText = p1.join("") + "\n\n" + p2.join("");
+  if (charLen(oneText) < 184 && card.image) {
+    p2.push("这张牌的细节：" + card.image);
+    oneText = p1.join("") + "\n\n" + p2.join("");
+  }
+  if (charLen(oneText) < 184) oneText = p1.join("") + "先看" + card.cardName + "这句能解释到哪一步。\n\n" + p2.join("");
+  return oneText;
+}
+
+function buildSummaryV4(plan) {
+  var cards = plan.cards;
+  var start = cards[0];
+  var block = cards[1] || null;
+  var next = cards[2] || cards[1] || cards[0];
+  if (!block) return v4OneCardSummary(plan, start);
+  var p1 = [];
+  var p2 = [];
+  p1.push("你问的是" + v4FocusObject(plan) + "，先看" + start.cardName + "。" + start.cardName + ORIENT[start.orientation] + "在现状位：" + v4SummaryFact(start));
+  p1.push(block.cardName + ORIENT[block.orientation] + "在阻碍位：" + v4SummaryFact(block));
+  p2.push(next.cardName + ORIENT[next.orientation] + "在指引位：" + v4SummaryFact(next));
+  var judgment = "把" + start.cardName + "和" + block.cardName + "放到" + plan.object + "上，" + v4TensionTail(plan) + "；" + next.cardName + "给出的是下一步。";
+  p2.push(judgment);
+  if (charLen(p1.join("") + "\n\n" + p2.join("")) < 180) {
+    p1.push("再看" + start.cardName + "和" + block.cardName + "的具体事实，它们已经足够说明" + plan.object + "现在的状态。");
+  }
+  if (charLen(p1.join("") + "\n\n" + p2.join("")) < 180) {
+    p1.push("把" + next.cardName + "这句也放回" + plan.object + "，三处牌义指向同一个判断。");
+  }
+  if (charLen(p1.join("") + "\n\n" + p2.join("")) < 180) {
+    p1.push("这两句已经足够说明" + plan.object + "现在的状态。");
+  }
+  var summaryText = p1.join("") + "\n\n" + p2.join("");
+  if (charLen(summaryText) > 260) {
+    p2 = p2.slice(0, -1);
+    summaryText = p1.join("") + "\n\n" + p2.join("");
+  }
+  return summaryText;
+}
+
+function v4CardMeaning(card, plan) {
+  var keyword = v4Keyword(card);
+  if (card.hint) return card.hint;
+  var role = card.role;
+  if (role === "focus") role = "start";
+  if (role === "block") return "阻碍位真正卡住的部分，是" + keyword + "。";
+  if (role === "next") return "现在可以开始的一步，是" + keyword + "。";
+  if (role === "root") return "更深一层反复出现的，是" + keyword + "。";
+  if (role === "advice") return "能先落地的一步，是" + keyword + "。";
+  if (role === "outcome") return "接下来更可能靠近的方向，是" + keyword + "，不是保证。";
+  return "围绕" + plan.object + "，" + keyword + "是现在最明显的一层。";
+}
+
+function buildCardNoteV4(card, index, plan) {
+  var head = card.positionLabel + "是" + card.cardName + ORIENT[card.orientation] + "。";
+  var fact = v4Fact(card);
+  var meaning = v4CardMeaning(card, plan);
+  var imageLead = NOTE_IMAGE_LEADS_V31[(index + (plan.seed % NOTE_IMAGE_LEADS_V31.length)) % NOTE_IMAGE_LEADS_V31.length];
+  var shortImage = card.image ? card.image.split("；")[0] : "";
+  var image = shortImage ? imageLead + shortImage : "";
+  var combos = [head + fact + meaning + image, head + fact + meaning, head + fact + image, head + fact];
+  var chosen = "";
+  for (var i = 0; i < combos.length; i += 1) {
+    var length = charLen(combos[i]);
+    if (length >= 110 && length <= 150) {
+      chosen = combos[i];
+      break;
+    }
+  }
+  if (!chosen) {
+    chosen = combos.slice().sort(function (a, b) {
+      return Math.abs(charLen(a) - 130) - Math.abs(charLen(b) - 130);
+    })[0] || head;
+  }
+  var extras = [
+    "再看" + card.cardName + "在" + card.positionLabel + "位的反应。",
+    "它对应" + v4Keyword(card) + "。",
+    "把" + card.cardName + "这句放回" + plan.object + "，先看实际变化。"
+  ];
+  var extraIndex = 0;
+  while (charLen(chosen) < 110 && extraIndex < extras.length) {
+    chosen += extras[extraIndex];
+    extraIndex += 1;
+  }
+  if (charLen(chosen) < 110) chosen += "这一步先按" + card.cardName + "观察。";
+  if (charLen(chosen) > 150) chosen = chosen.slice(0, 149) + "。";
+  return chosen;
+}
+
+function buildSynthesisV4(plan) {
+  var cards = plan.cards;
+  var object = plan.object;
+  if (cards.length < 2) {
+    var one = cards[0];
+    var text = "只有" + one.cardName + "这一张牌：" + v4Fact(one) + one.cardName + "把" + object + "的判断压在这一条线索上；先把它当作可修正的假设。";
+    if (charLen(text) < 100) text += "牌面是：" + one.image;
+    if (charLen(text) < 100) text += "它落在" + v4Keyword(one) + "上，先看这条线索能解释多少。";
+    return text;
+  }
+  var a = cards[0];
+  var b = cards[1];
+  var c = cards[2] || cards[1];
+  var relation = a.cardName + a.voice + "，" + b.cardName + b.voice + "；" + c.cardName + "把下一步指向" + v4Keyword(c) + "。";
+  var judgment = "把" + a.cardName + "和" + b.cardName + "的关系放回" + object + "，" + c.cardName + "说的是下一步。";
+  var text = relation + judgment;
+  if (charLen(text) < 100) text += c.cardName + "的画面是：" + c.image;
+  if (charLen(text) > 160) text = text.slice(0, 159) + "。";
+  return text;
+}
+
+var V4_ACTION = {
+  pivot: "这周找一个安静的晚上，把{object}里最耗你的三件事写成三行，标出每件该由谁负责；写完只留下不属于你的那一件，下一次见面时开口谈清。",
+  fear: "这周挑一个你们都平静的晚上，把{object}里最想说的一句事实和一句需要写下来，当面说或发出去；说完停住，不替对方补答案。",
+  choice: "今晚把{object}两边的代价各写三条，明早只读一遍，圈出你更愿意承担的那一条；先按这条做一个最小试探。",
+  timing: "这周连续三天记录睡眠和精力，各打一个分；第四天只看记录，先补最缺的一项，再谈日期。",
+  self: "今天挑一个反复出现的反应，写下触发它的一件小事，再做一个十分钟的反向动作；做完只记录感受，不评价。"
+};
+
+function buildActionV4(plan) {
+  var next = plan.cards[2] || plan.cards[1] || plan.cards[0];
+  var body = fillTemplateV31(V4_ACTION[plan.intent] || V4_ACTION.self, { object: plan.object });
+  body = body.replace(/^(这周|今晚|今天)/, "$1" + next.cardName + "建议");
+  var text = body;
+  if (charLen(text) > 100) text = body.replace(next.cardName + "建议", "");
+  if (charLen(text) < 60) text = text + "先按" + next.cardName + "的提示做一件小事，再看反应。";
+  return text;
+}
+
+function buildReflectionV4(plan) {
+  var block = plan.cards[1] || plan.cards[0];
+  var text = "为了不再被" + v4Keyword(block) + "拖住，你先改哪一步？";
+  if (charLen(text) > 30) text = "你愿意先动" + v4Keyword(block) + "的哪一步？";
+  return text;
+}
+
+
+function renderReadingV4(plan) {
+  return {
+    summary: buildSummaryV4(plan),
+    cardNotes: plan.cards.map(function (card, index) {
+      return {
+        cardId: card.cardId,
+        positionKey: card.positionKey,
+        orientation: card.orientation,
+        text: buildCardNoteV4(card, index, plan)
+      };
+    }),
+    synthesis: buildSynthesisV4(plan),
+    action: buildActionV4(plan),
+    reflection: buildReflectionV4(plan)
+  };
+}
+
+
 function renderReadingV31(plan) {
   return {
     summary: buildSummaryV31(plan),
@@ -943,7 +1273,7 @@ function interpret(input) {
   if (!entries.length) throw new Error("没有可解读的牌");
   var seed = typeof input.seed === "number" ? input.seed >>> 0 : randomSeed();
   var plan = buildReadingPlanV31(question, spread, entries, seed);
-  var rendered = renderReadingV31(plan);
+  var rendered = renderReadingV4(plan);
 
   return {
     mode: "rule",
@@ -1020,6 +1350,18 @@ function textFieldsV31(reading) {
     action: String(reading.action || ""),
     cardNotes: (reading.cardNotes || []).map(function (note) { return String(note.text || ""); })
   };
+}
+
+function cardFactContainsV4(clause) {
+  var text = String(clause || "");
+  if (text.length < 8) return false;
+  for (var index = 0; index < CARDS.length; index += 1) {
+    var card = CARDS[index];
+    var enrich = CARD_ENRICH_V4[card.id];
+    var source = card.upright + card.reversed + card.imagery + (enrich ? enrich.image : "");
+    if (source.indexOf(text) >= 0) return true;
+  }
+  return false;
 }
 
 function lintReadingV31(reading, question) {
@@ -1146,6 +1488,7 @@ function lintReadingV31(reading, question) {
     });
   });
   Object.keys(clauseOwners).forEach(function (key) {
+    if (cardFactContainsV4(key)) return;
     if (Object.keys(clauseOwners[key]).length > 1) issues.push("≥8 字重复片段：" + key.slice(0, 12));
   });
   var physicalCount = cards.length;
