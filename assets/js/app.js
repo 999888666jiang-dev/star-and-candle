@@ -262,6 +262,15 @@
     return CARDS.filter(function (card) { return card.id === cardId; })[0] || null;
   }
 
+  function findReadingNote(reading, cardId, positionKey) {
+    if (!reading || !Array.isArray(reading.cardNotes)) return null;
+    var note = reading.cardNotes.filter(function (entry) { return entry.cardId === cardId; })[0];
+    if (!note && positionKey) {
+      note = reading.cardNotes.filter(function (entry) { return entry.positionKey === positionKey; })[0];
+    }
+    return note || null;
+  }
+
   function findSpread(spreadId) {
     return SPREADS.filter(function (spread) { return spread.id === spreadId; })[0] || SPREADS[0] || null;
   }
@@ -425,6 +434,207 @@
       overlay.classList.add("is-open");
       cancel.focus();
     });
+  }
+
+  /* ---------------- 卡牌检视 card-peek（第三轮 P0） ---------------- */
+
+  function textLength(text) {
+    return Array.from(String(text || "")).length;
+  }
+
+  function pickPeekContext(noteText) {
+    var source = String(noteText || "").trim();
+    if (!source) return "";
+    var parts = source.split("。").map(function (part) { return part.trim(); }).filter(Boolean);
+    var out = "";
+    for (var index = 0; index < parts.length && index < 3; index += 1) {
+      var sentence = parts[index] + "。";
+      if (textLength(out + sentence) > 90) {
+        if (!out) {
+          var clauses = parts[index].split("，");
+          for (var clauseIndex = 0; clauseIndex < clauses.length; clauseIndex += 1) {
+            var clause = clauses[clauseIndex] + (clauseIndex < clauses.length - 1 ? "，" : "。");
+            if (textLength(out + clause) > 90) break;
+            out += clause;
+          }
+        }
+        break;
+      }
+      out += sentence;
+      if (textLength(out) >= 55) break;
+    }
+    if (!out) out = source.slice(0, 90);
+    return out;
+  }
+
+  var cardPeekState = null;
+
+  function setPageInert(value) {
+    var selectors = [".skip-link", "#site-nav", "#main", ".site-footer"];
+    selectors.forEach(function (selector) {
+      var node = document.querySelector(selector);
+      if (!node) return;
+      if (value) node.setAttribute("inert", "");
+      else node.removeAttribute("inert");
+    });
+  }
+
+  function closeCardPeek() {
+    if (!cardPeekState) return;
+    var state = cardPeekState;
+    cardPeekState = null;
+    document.removeEventListener("keydown", state.onKeyDown, true);
+    if (state.overlay.parentNode) state.overlay.parentNode.removeChild(state.overlay);
+    document.documentElement.classList.remove("has-card-peek");
+    setPageInert(false);
+    var focusTarget = state.trigger && state.trigger.isConnected ? state.trigger : state.previousFocus;
+    if (focusTarget && typeof focusTarget.focus === "function") focusTarget.focus({ preventScroll: true });
+    window.scrollTo(0, state.scrollY);
+  }
+
+  function openCardPeek(options) {
+    var card = resolveCard(options.cardId);
+    if (!card) return;
+    if (cardPeekState) closeCardPeek();
+    var orientation = options.orientation === "reversed" ? "reversed" : "upright";
+    var orientationText = orientationLabel(orientation);
+    var positionText = options.positionLabel || "";
+    var contextText = pickPeekContext(options.noteText);
+    if (!contextText) contextText = pickPeekContext(orientation === "upright" ? card.upright : card.reversed);
+    var previousFocus = document.activeElement;
+    var scrollY = window.scrollY;
+    var titleId = "card-peek-title";
+    var closeButton = el("button", { class: "btn btn--icon card-peek__close", type: "button", "aria-label": "关闭牌面检视", on: { click: closeCardPeek } }, icon("x", 20));
+    var handle = el("div", { class: "card-peek__grab", "aria-hidden": "true" }, el("span", { class: "card-peek__handle" }));
+    var figure = el(
+      "figure",
+      { class: "card-peek__figure" },
+      cardImage(card, {
+        className: "card-peek__img",
+        alt: card.nameZh + " · " + orientationText,
+        eager: true,
+        sizes: "(max-width: 768px) 52vw, 240px"
+      })
+    );
+    var body = el(
+      "div",
+      { class: "card-peek__body" },
+      el("p", { class: "eyebrow card-peek__eyebrow", text: [positionText, orientationText].filter(Boolean).join(" · ") }),
+      el("h2", { class: "title card-peek__name", id: titleId, text: card.nameZh }),
+      el("p", { class: "card-peek__en", text: card.nameEn + (card.numeral ? " · " + card.numeral : "") }),
+      el(
+        "section",
+        { class: "card-peek__section" },
+        el("h3", { class: "heading card-peek__section-title", text: "在这件事里" }),
+        el("p", { class: "card-peek__context", text: contextText })
+      ),
+      el(
+        "section",
+        { class: "card-peek__section" },
+        el("h3", { class: "heading card-peek__section-title", text: "画面里" }),
+        el("p", { class: "card-peek__imagery", text: card.imagery })
+      ),
+      el("p", { class: "micro card-peek__keywords", text: "关键词：" + (card.keywords || []).slice(0, 4).join(" · ") }),
+      el("button", { class: "btn btn--ghost card-peek__done", type: "button", text: "收好", on: { click: closeCardPeek } })
+    );
+    var panel = el(
+      "div",
+      { class: "card-peek__panel", role: "dialog", "aria-modal": "true", "aria-labelledby": titleId, tabindex: "-1" },
+      handle,
+      closeButton,
+      el("div", { class: "card-peek__layout" }, figure, body)
+    );
+    var backdrop = el("div", { class: "card-peek__backdrop" });
+    var overlay = el("div", { class: "card-peek" }, backdrop, panel);
+    backdrop.addEventListener("click", closeCardPeek);
+
+    function trapFocus(event) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeCardPeek();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      var focusable = panel.querySelectorAll("button, a[href], [tabindex]:not([tabindex='-1'])");
+      if (!focusable.length) return;
+      var first = focusable[0];
+      var last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    /* 移动端：仅在 handle / 顶部区域下滑 >80px 关闭，内容区滚动不受影响 */
+    var dragStartY = null;
+    handle.addEventListener("pointerdown", function (event) {
+      dragStartY = event.clientY;
+      handle.setPointerCapture && handle.setPointerCapture(event.pointerId);
+      panel.classList.add("is-dragging");
+    });
+    handle.addEventListener("pointermove", function (event) {
+      if (dragStartY === null) return;
+      var dy = Math.max(0, event.clientY - dragStartY);
+      panel.style.transform = "translateY(" + dy + "px)";
+    });
+    function endHandleDrag(event) {
+      if (dragStartY === null) return;
+      var dy = Math.max(0, event.clientY - dragStartY);
+      dragStartY = null;
+      panel.classList.remove("is-dragging");
+      panel.style.transform = "";
+      if (dy > 80) closeCardPeek();
+    }
+    handle.addEventListener("pointerup", endHandleDrag);
+    handle.addEventListener("pointercancel", endHandleDrag);
+
+    cardPeekState = { overlay: overlay, previousFocus: previousFocus, trigger: options.trigger || null, scrollY: scrollY, onKeyDown: trapFocus };
+    document.body.append(overlay);
+    document.documentElement.classList.add("has-card-peek");
+    setPageInert(true);
+    document.addEventListener("keydown", trapFocus, true);
+    window.requestAnimationFrame(function () {
+      overlay.classList.add("is-open");
+      closeButton.focus({ preventScroll: true });
+    });
+  }
+
+  function bindCardPeek(node, options) {
+    if (!node) return;
+    var startX = null;
+    var startY = null;
+    var swiped = false;
+    var payload = {};
+    Object.keys(options || {}).forEach(function (key) { payload[key] = options[key]; });
+    payload.trigger = node;
+    node.addEventListener("pointerdown", function (event) {
+      startX = event.clientX;
+      startY = event.clientY;
+      swiped = false;
+    });
+    node.addEventListener("pointerup", function (event) {
+      if (startX === null) return;
+      if (Math.abs(event.clientX - startX) > 6 && Math.abs(event.clientX - startX) > Math.abs(event.clientY - startY)) swiped = true;
+    });
+    node.addEventListener("click", function (event) {
+      if (swiped) {
+        swiped = false;
+        return;
+      }
+      if (event) event.preventDefault();
+      openCardPeek(payload);
+    });
+    if (node.tagName !== "BUTTON" && node.tagName !== "A") {
+      node.addEventListener("keydown", function (event) {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          openCardPeek(payload);
+        }
+      });
+    }
   }
 
   /* ---------------- 首页 ---------------- */
@@ -779,7 +989,17 @@
     var draft = readDraft();
     var selected = draft.spreadId && SPREADS.some(function (item) { return item.id === draft.spreadId; }) ? draft.spreadId : copy.defaultId;
     var options = el("div", { class: "spread-options" });
-    SPREADS.forEach(function (spread) {
+    var optionNodes = [];
+    var pickNodes = [];
+    function syncSpreadSelection() {
+      optionNodes.forEach(function (node) {
+        node.classList.toggle("is-selected", node.dataset.spreadId === selected);
+      });
+      pickNodes.forEach(function (node) {
+        node.textContent = node.dataset.spreadId === selected ? "已选" : "选这个";
+      });
+    }
+    SPREADS.forEach(function (spread, index) {
       var meta = COPY.spreadMeta[spread.id] || { fit: "", desc: "" };
       var input = el("input", {
         class: "spread-option__input",
@@ -792,14 +1012,20 @@
           change: function () {
             saveDraft({ spreadId: spread.id });
             selected = spread.id;
+            syncSpreadSelection();
           }
         }
       });
-      options.append(
+      var pick = el("span", { class: "spread-option__pick", dataset: { spreadId: spread.id }, text: selected === spread.id ? "已选" : "选这个" });
+      pickNodes.push(pick);
+      var option = el(
+        "label",
+        { class: "spread-option" + (spread.id === selected ? " is-selected" : ""), for: "spread-" + spread.id, dataset: { spreadId: spread.id } },
+        input,
+        el("span", { class: "spread-option__index", text: "0" + (index + 1), "aria-hidden": "true" }),
         el(
-          "label",
-          { class: "spread-option", for: "spread-" + spread.id },
-          input,
+          "div",
+          { class: "spread-option__body" },
           el(
             "div",
             { class: "spread-option__top" },
@@ -809,9 +1035,11 @@
           el("p", { class: "spread-option__meta" }, el("span", { class: "tabular", text: spread.duration }), el("span", { text: "·", "aria-hidden": "true" }), el("span", { text: meta.fit })),
           el("p", { class: "spread-option__desc", text: meta.desc }),
           spread.cardCount > 1 ? el("span", { class: "spread-option__positions", text: spread.positions.map(function (position) { return position.label; }).join(" · ") }) : null,
-          el("span", { class: "spread-option__pick", text: "选这个" })
+          pick
         )
       );
+      optionNodes.push(option);
+      options.append(option);
     });
 
     var form = el(
@@ -1171,9 +1399,14 @@
         var cards = (reading.cards || []).map(function (drawn) {
           var card = resolveCard(drawn.cardId);
           if (!card) return null;
-          return el(
-            "span",
-            { class: "journal-card" },
+          var note = findReadingNote(reading, card.id, drawn.position ? drawn.position.key : "");
+          var node = el(
+            "button",
+            {
+              class: "journal-card",
+              type: "button",
+              "aria-label": card.nameZh + " · " + orientationLabel(drawn.orientation) + "，打开牌面检视"
+            },
             cardImage(card, {
               className: "journal-card__img",
               alt: card.nameZh + " · " + orientationLabel(drawn.orientation),
@@ -1181,10 +1414,17 @@
             }),
             el("span", { class: "journal-card__pos", text: drawn.position ? drawn.position.label : "" })
           );
+          bindCardPeek(node, {
+            cardId: card.id,
+            orientation: drawn.orientation,
+            positionLabel: drawn.position ? drawn.position.label : "",
+            noteText: note ? note.text : ""
+          });
+          return node;
         });
         var item = el(
           "article",
-          { class: "journal-item card-paper" },
+          { class: "journal-item" },
           el(
             "div",
             { class: "journal-item__head" },
@@ -1334,38 +1574,71 @@
     }
 
     function miniCard(drawn, card, variant) {
-      return el(
-        "a",
-        { class: "mini-card" + (variant ? " mini-card--" + variant : ""), href: "#/cards/" + card.id, "aria-label": card.nameZh + " · " + orientationLabelOf(drawn) },
+      var note = findReadingNote(reading, card.id, drawn.position ? drawn.position.key : "");
+      var node = el(
+        "button",
+        { class: "mini-card" + (variant ? " mini-card--" + variant : ""), type: "button", "aria-label": card.nameZh + " · " + orientationLabelOf(drawn) + "，打开牌面检视" },
         el("span", { class: "mini-card__figure" }, cardImage(card, { className: "mini-card__img", alt: card.nameZh + " · " + orientationLabelOf(drawn), sizes: "96px" })),
         el("span", { class: "mini-card__pos", text: drawn.position ? drawn.position.label : "" }),
         el("span", { class: "mini-card__name", text: card.nameZh }),
         cardBadge(orientationLabelOf(drawn))
       );
+      bindCardPeek(node, {
+        cardId: card.id,
+        orientation: drawn.orientation,
+        positionLabel: drawn.position ? drawn.position.label : "",
+        noteText: note ? note.text : ""
+      });
+      return node;
     }
 
     var mobileStrip = el("div", { class: "reading-strip", "aria-label": copy.summaryAria }, resolvedCards.map(function (item) { return miniCard(item.drawn, item.card, "strip"); }));
 
-    function section(title, children, extraClass) {
-      return el("section", { class: "reading-section" + (extraClass ? " " + extraClass : "") }, el("h2", { class: "heading", text: title }), children);
+    function section(key, children, extraClass) {
+      return el(
+        "section",
+        { class: "reading-section" + (extraClass ? " " + extraClass : "") },
+        el("p", { class: "micro reading-section__label", text: copy.sectionLabels[key] }),
+        el("h2", { class: "heading", text: copy.sectionTitles[key] }),
+        children
+      );
     }
 
-    var summarySection = section(copy.sectionTitles.summary, el("p", { class: "reading-summary", text: reading.summary }));
+    /* 内容 v3：summary 必须按 \n\n 渲染成两段，不能是一个长墙 */
+    function readingParagraphs(text) {
+      var wrap = el("div", { class: "reading-summary" });
+      String(text || "")
+        .split(/\n\n+/)
+        .map(function (part) { return part.trim(); })
+        .filter(Boolean)
+        .forEach(function (part) {
+          wrap.append(el("p", { class: "reading-summary__p", text: part }));
+        });
+      return wrap;
+    }
+
+    var summarySection = section("summary", readingParagraphs(reading.summary));
 
     var notesChildren = el("div", { class: "reading-notes" });
     resolvedCards.forEach(function (item) {
-      var note = (reading.cardNotes || []).filter(function (entry) {
-        return entry.cardId === item.card.id;
-      })[0];
       var positionKey = item.drawn.position ? item.drawn.position.key : "";
-      if (!note && positionKey) {
-        note = (reading.cardNotes || []).filter(function (entry) { return entry.positionKey === positionKey; })[0];
-      }
+      var note = findReadingNote(reading, item.card.id, positionKey);
+      var noteTitle = el(
+        "button",
+        { class: "reading-note__peek", type: "button", text: item.card.nameZh + " · " + item.card.nameEn + " · " + item.card.numeral },
+        icon("info", 16)
+      );
+      bindCardPeek(noteTitle, {
+        cardId: item.card.id,
+        orientation: item.drawn.orientation,
+        positionLabel: item.drawn.position ? item.drawn.position.label : "",
+        noteText: note ? note.text : ""
+      });
       notesChildren.append(
         el(
           "article",
           { class: "reading-note" },
-          el("h3", { class: "heading reading-note__title", text: item.card.nameZh + " · " + item.card.nameEn + " · " + item.card.numeral }),
+          el("h3", { class: "heading reading-note__title" }, noteTitle),
           el(
             "p",
             { class: "reading-note__meta" },
@@ -1376,13 +1649,14 @@
         )
       );
     });
-    var notesSection = section(copy.sectionTitles.cardNotes, notesChildren);
+    var notesSection = section("cardNotes", notesChildren);
 
-    var synthesisSection = section(copy.sectionTitles.synthesis, el("p", { class: "reading-synthesis", text: reading.synthesis }));
+    var synthesisSection = section("synthesis", el("p", { class: "reading-synthesis", text: reading.synthesis }));
 
     var actionSection = el(
       "section",
       { class: "reading-section reading-action" },
+      el("p", { class: "micro reading-section__label", text: copy.sectionLabels.action }),
       el("h2", { class: "heading", text: copy.sectionTitles.action }),
       el("p", { class: "reading-action__text", text: reading.action }),
       el("p", { class: "micro", text: copy.actionNote })
@@ -1391,6 +1665,7 @@
     var reflectionSection = el(
       "section",
       { class: "reading-section reading-reflection" },
+      el("p", { class: "micro reading-section__label", text: copy.sectionLabels.reflection }),
       el("h2", { class: "heading", text: copy.sectionTitles.reflection }),
       el("p", { class: "reading-reflection__text", text: reading.reflection }),
       el("p", { class: "micro", text: copy.reflectionNote })
@@ -2017,6 +2292,8 @@
     newId: newId,
     openModal: openModal,
     closeModal: closeModal,
+    openCardPeek: openCardPeek,
+    bindCardPeek: bindCardPeek,
     icon: icon,
     cardImage: cardImage,
     cardBack: cardBack,

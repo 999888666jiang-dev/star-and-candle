@@ -140,15 +140,15 @@
       progress: ["洗牌", "切牌", "抽牌"],
       guide: "深呼吸三次，把问题留在心里。",
       leaveHint: "你随时可以退出，问题会替你留着。",
-      deckLabel: "牌堆，点击进行下一步",
+      deckLabel: "牌堆，按住左右滑动抽牌",
       shuffleCta: "洗牌",
       shuffling: "牌在手里，先深呼吸。",
       cutCta: "切牌",
       cutHint: "切牌时，把牌分成两摞。",
       cutState: "牌分成两摞了，再点一次合起来。",
       drawCta: "抽一张",
-      drawState: "点牌堆，或按「抽一张」。",
-      finishCta: "完成，翻开",
+      drawState: "按住牌堆左右滑动，或点「抽一张」。",
+      finishCta: "看牌面",
       drawnAnnounce: "已抽到：{card}，{orientation}。",
       drawCount: "已抽 {count} / {total}",
       exitTitle: "要离开吗？",
@@ -171,11 +171,18 @@
     /* ===== 解读 ===== */
     reading: {
       sectionTitles: {
-        summary: "一、先看整体",
-        cardNotes: "二、逐张看",
-        synthesis: "三、综合",
-        action: "四、一件可行动的小事",
-        reflection: "五、留给你的问题"
+        summary: "先看整体",
+        cardNotes: "逐张看",
+        synthesis: "综合",
+        action: "一件可行动的小事",
+        reflection: "留给你的问题"
+      },
+      sectionLabels: {
+        summary: "01",
+        cardNotes: "02",
+        synthesis: "03",
+        action: "04",
+        reflection: "05"
       },
       positionPrefix: "「{position}」位置上是",
       orientation: { upright: "正位", reversed: "逆位" },

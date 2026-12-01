@@ -970,32 +970,35 @@ textarea {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-2xl);
-  margin-top: var(--space-2xl);
+  margin-top: var(--space-3xl);
 }
 
+/* 编辑式纸片：大序号 + 名称 + 说明；选中只加左侧 2px Ember 规则，不做整卡填充 */
 .spread-option {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-md);
-  padding: var(--space-xl);
-  background-color: var(--color-surface-card);
-  border: 1px solid var(--color-hairline);
-  border-radius: var(--radius-lg);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-lg);
+  align-items: start;
+  padding: var(--space-xl) var(--space-lg);
+  padding-left: var(--space-lg);
+  border-top: 1px solid var(--color-hairline);
+  border-left: 2px solid transparent;
   cursor: pointer;
-  transition:
-    background-color var(--duration-fast) var(--ease-out),
-    border-color var(--duration-fast) var(--ease-out),
-    transform var(--duration-fast) var(--ease-out);
 }
 
-.spread-option:hover {
-  transform: translateY(-2px);
+.spread-option span,
+.spread-option p,
+.spread-option h2 {
+  color: inherit;
 }
 
-.spread-option:has(input:checked) {
-  background-color: var(--color-primary-soft);
-  border-color: var(--color-primary);
+.spread-option.is-selected {
+  border-left-color: var(--color-primary);
+}
+
+.spread-option:hover .spread-option__pick {
+  color: var(--color-primary-ink);
 }
 
 .spread-option:has(input:focus-visible) {
@@ -1009,6 +1012,22 @@ textarea {
   height: 1px;
   opacity: 0;
   pointer-events: none;
+}
+
+.spread-option__index {
+  font-family: var(--font-serif);
+  font-size: var(--text-title);
+  font-weight: 600;
+  line-height: var(--leading-title);
+  color: var(--color-ink-mute);
+  font-variant-numeric: tabular-nums;
+}
+
+.spread-option__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-width: 0;
 }
 
 .spread-option__top {
@@ -1040,7 +1059,7 @@ textarea {
 }
 
 .spread-option__pick {
-  margin-top: auto;
+  margin-top: var(--space-sm);
   font-size: var(--text-label);
   font-weight: 500;
   color: var(--color-primary-ink);
@@ -1384,18 +1403,28 @@ textarea {
 .journal-list {
   display: flex;
   flex-direction: column;
-  gap: var(--space-xl);
+  gap: 0;
   margin-top: var(--space-2xl);
+  border-bottom: 1px solid var(--color-hairline);
 }
 
+/* 行式列表：日期/牌阵、问题、三张 64 缩略图、行尾操作；行间 hairline，不做大卡盒 */
 .journal-item {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-md);
-  padding: var(--space-xl);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "head actions"
+    "question actions"
+    "cards actions";
+  column-gap: var(--space-xl);
+  row-gap: var(--space-sm);
+  align-items: start;
+  padding-block: var(--space-lg);
+  border-top: 1px solid var(--color-hairline);
 }
 
 .journal-item__head {
+  grid-area: head;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1404,10 +1433,12 @@ textarea {
 }
 
 .journal-item__question {
+  grid-area: question;
   overflow-wrap: anywhere;
 }
 
 .journal-item__cards {
+  grid-area: cards;
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-md);
@@ -1419,6 +1450,16 @@ textarea {
   flex-direction: column;
   gap: var(--space-xs);
   width: 64px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.journal-card:hover .journal-card__img {
+  border-color: var(--color-hairline-strong);
 }
 
 .journal-card__img {
@@ -1439,9 +1480,12 @@ textarea {
 }
 
 .journal-item__actions {
+  grid-area: actions;
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-md);
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-sm);
+  align-self: center;
 }
 
 /* ---------- 解读页 ---------- */
@@ -1497,15 +1541,18 @@ textarea {
   min-width: 0;
 }
 
-/* 阅读页去卡片化（B1）：六段是连续文本流，段间只用 1px hairline + 48px 上内边距 */
+/* 阅读页去卡片化（B1/D）：连续文章，小标签 + 22 衬线标题，段间 64 + 1px hairline */
 .reading-main > .reading-section {
-  padding-block: var(--space-3xl);
+  padding-block: var(--space-4xl);
   border-top: 1px solid var(--color-hairline);
 }
 
 .reading-main > .reading-section:first-of-type {
-  padding-top: 0;
-  border-top: 0;
+  border-top: 1px solid var(--color-hairline);
+}
+
+.reading-section__label {
+  margin-bottom: var(--space-sm);
 }
 
 .reading-main > .reading-strip {
@@ -1528,6 +1575,10 @@ textarea {
   font-size: var(--text-body-lg);
   line-height: var(--leading-body-lg);
   color: var(--color-ink);
+}
+
+.reading-summary__p + .reading-summary__p {
+  margin-top: var(--space-lg);
 }
 
 .reading-synthesis {
@@ -1556,6 +1607,30 @@ textarea {
 
 .reading-note__title {
   overflow-wrap: anywhere;
+}
+
+.reading-note__peek {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.reading-note__peek:hover {
+  color: var(--color-primary-ink);
+}
+
+.reading-note__peek .icon {
+  width: 16px;
+  height: 16px;
+  color: var(--color-ink-mute);
 }
 
 .reading-note__meta {
@@ -1655,7 +1730,12 @@ textarea {
   padding-bottom: var(--space-md);
   border-bottom: 1px solid var(--color-hairline);
   color: var(--color-ink);
-  text-decoration: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mini-card:hover .mini-card__name {
+  color: var(--color-primary-ink);
 }
 
 .mini-card:last-child {
@@ -1945,6 +2025,202 @@ textarea {
   overflow: hidden;
 }
 
+/* ---------- 卡牌检视 card-peek（第三轮 P0） ---------- */
+html.has-card-peek {
+  overflow: hidden;
+}
+
+.card-peek {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-xl);
+}
+
+.card-peek__backdrop {
+  position: absolute;
+  inset: 0;
+  background-color: color-mix(in srgb, var(--color-ink) 28%, transparent);
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+
+.card-peek.is-open .card-peek__backdrop {
+  opacity: 1;
+}
+
+.card-peek__panel {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: min(720px, calc(100vw - 64px));
+  max-height: 80vh;
+  overflow: hidden;
+  background-color: var(--color-surface-raised);
+  border: 1px solid var(--color-hairline-strong);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-3);
+  opacity: 0;
+  transform: translateY(12px) scale(0.98);
+  transition:
+    opacity var(--duration-slow) var(--ease-out),
+    transform var(--duration-slow) var(--ease-out);
+}
+
+.card-peek.is-open .card-peek__panel {
+  opacity: 1;
+  transform: none;
+}
+
+.card-peek__close {
+  position: absolute;
+  top: var(--space-sm);
+  right: var(--space-sm);
+  z-index: 2;
+  background-color: var(--color-surface-raised);
+}
+
+.card-peek__grab {
+  display: none;
+}
+
+.card-peek__layout {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: var(--space-2xl);
+  padding: var(--space-2xl);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.card-peek__figure {
+  width: 240px;
+  aspect-ratio: 1 / 1.72;
+  padding: var(--space-xs);
+  background-color: var(--color-surface-card);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-lg);
+}
+
+.card-peek__img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: var(--radius-md);
+}
+
+.card-peek__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  min-width: 0;
+  padding-right: var(--space-xl);
+}
+
+.card-peek__name {
+  margin-top: var(--space-xs);
+}
+
+.card-peek__en {
+  font-size: var(--text-label);
+  line-height: var(--leading-label);
+  color: var(--color-ink-mute);
+}
+
+.card-peek__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.card-peek__section-title {
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: var(--leading-label);
+  color: var(--color-ink);
+}
+
+.card-peek__context,
+.card-peek__imagery {
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  color: var(--color-ink-secondary);
+}
+
+.card-peek__keywords {
+  color: var(--color-ink-mute);
+}
+
+.card-peek__done {
+  align-self: flex-start;
+}
+
+@media (max-width: 768px) {
+  .card-peek {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .card-peek__panel {
+    width: 100%;
+    max-height: 82dvh;
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 0;
+    border-top-left-radius: var(--radius-xl);
+    border-top-right-radius: var(--radius-xl);
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    transform: translateY(100%);
+  }
+
+  .card-peek.is-open .card-peek__panel {
+    transform: none;
+  }
+
+  .card-peek__grab {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: var(--space-xl);
+    touch-action: none;
+  }
+
+  .card-peek__handle {
+    width: 40px;
+    height: 4px;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-hairline-strong);
+  }
+
+  .card-peek__layout {
+    display: block;
+    padding: var(--space-lg) var(--space-xl) calc(var(--space-xl) + env(safe-area-inset-bottom));
+  }
+
+  .card-peek__figure {
+    width: min(200px, 52vw);
+    margin-inline: auto;
+  }
+
+  .card-peek__body {
+    margin-top: var(--space-lg);
+    padding-right: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-peek__backdrop,
+  .card-peek__panel {
+    transition-duration: 120ms;
+    transform: none;
+  }
+}
+
 /* ---------- 页脚 ---------- */
 .site-footer {
   position: relative;
@@ -1956,9 +2232,16 @@ textarea {
 
 .footer-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: 1.6fr 1fr 1fr 1.8fr;
   gap: var(--space-2xl);
   padding-block: var(--space-4xl);
+}
+
+/* 页脚三列 + 左侧品牌/一句话；去掉四组同构标题 */
+.footer-brand {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
 }
 
 .footer-col {
@@ -2148,6 +2431,78 @@ textarea {
   border: 0;
   background: none;
   cursor: pointer;
+  /* 齿轮抽牌：只接管牌堆区域的手势与滚动 */
+  touch-action: none;
+  overscroll-behavior: contain;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: transform var(--duration-fast) var(--ease-out);
+  will-change: transform;
+}
+
+.ritual__rail {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  min-height: var(--space-md);
+  padding-inline: var(--space-sm);
+  touch-action: none;
+  overscroll-behavior: contain;
+  user-select: none;
+}
+
+/* 1px 轨道 + 2×10px 竖齿；当前档 8×12 Ember（只动颜色/transform） */
+.ritual__rail::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  transform: translateY(-50%);
+  background-color: var(--color-hairline);
+}
+
+.ritual__rail-tick {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  width: 8px;
+  height: 12px;
+  background: none;
+}
+
+.ritual__rail-tick::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 2px;
+  height: 10px;
+  transform: translate(-50%, -50%);
+  border-radius: 0;
+  background-color: var(--color-hairline);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+.ritual__rail-tick.is-lit::before {
+  background-color: var(--color-primary);
+  width: 8px;
+  height: 12px;
+}
+
+.ritual__rail-tick.is-pop::before {
+  transform: translate(-50%, -50%) scale(1.3);
+}
+
+/* 顶牌探出 6px：过档 80ms 顿挫的「齿轮咬牌」部分 */
+.ritual__deck.is-detent .ritual__back:last-child {
+  transform: translate(4px, 5px) rotate(-1deg);
 }
 
 .ritual__deck:disabled {
@@ -2233,6 +2588,11 @@ textarea {
   opacity: 0.72;
 }
 
+/* 抽牌阶段：牌堆顿挫（4px / 1.2° / 80ms）与顶牌探出需要短过渡 */
+.ritual.is-drawing .ritual__back {
+  transition-duration: 80ms;
+}
+
 .ritual__stack {
   transition: transform var(--ritual-draw) var(--ease-out), opacity var(--ritual-draw) var(--ease-out);
   transform-origin: center bottom;
@@ -2256,8 +2616,10 @@ textarea {
   border-radius: var(--radius-md);
   background-color: var(--color-canvas);
   opacity: 0;
-  transform: translateY(-16px);
-  transition: transform var(--ritual-draw) var(--ease-out), opacity var(--ritual-draw) var(--ease-out);
+  transform: translate(6px, 8px);
+  transition:
+    transform var(--duration-fast) var(--ease-out),
+    opacity var(--duration-fast) var(--ease-out);
 }
 
 .ritual__drawn-card.is-in {
@@ -2522,8 +2884,26 @@ textarea {
     transition: none;
   }
 
-  .ritual__drawn-card {
+  .ritual__deck {
     transition: none;
+    transform: none !important;
+  }
+
+  .ritual__rail-tick {
+    transition: none;
+  }
+
+  .ritual__rail-tick.is-pop::before {
+    transform: translate(-50%, -50%);
+  }
+
+  .ritual__deck.is-detent .ritual__back:last-child {
+    transform: translate(4px, 11px) rotate(-1deg);
+  }
+
+  .ritual__drawn-card {
+    transition: opacity 120ms linear;
+    transform: none;
   }
 }
 
@@ -2570,6 +2950,10 @@ textarea {
 
   .footer-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .footer-brand {
+    grid-column: 1 / -1;
   }
 
   .reading-layout {
@@ -2744,6 +3128,21 @@ textarea {
 
   .spread-actions .btn--primary {
     flex: 1;
+  }
+
+  .journal-item {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "head"
+      "question"
+      "cards"
+      "actions";
+  }
+
+  .journal-item__actions {
+    flex-direction: row;
+    align-items: center;
+    align-self: start;
   }
 
   .footer-grid {

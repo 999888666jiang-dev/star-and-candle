@@ -21,6 +21,36 @@
   var LABEL_DELAY_MS = 220;
   var CTA_DELAY_MS = 300;
 
+  /* 齿轮抽牌参数（第三轮 P0；遵循交互增补 §A，不新增 token） */
+  var ARM_MS = 100;
+  var TAP_MAX = 6;
+  var VERTICAL_CANCEL = 12;
+  var DETENT_PX = 64;
+  var DECK_FOLLOW = 0.86;
+  var DECK_MAX_SHIFT = 56;
+  var DECK_ROTATION = 0.09;
+  var DECK_MAX_ROT = 14;
+  var PRESS_SCALE = 0.99;
+  var DETENT_NUDGE_X = 4;
+  var DETENT_NUDGE_ROT = 1.2;
+  var DETENT_NUDGE_MS = 80;
+  var SNAP_BACK_MS = 160;
+  var CARD_FLIGHT_MS = 160;
+  var CARD_STAGGER_MS = 80;
+
+  function vibrate(pattern) {
+    if (typeof navigator.vibrate !== "function") return;
+    try {
+      navigator.vibrate(pattern);
+    } catch (error) {
+      /* 不支持震动时静默 */
+    }
+  }
+
+  function clamp(value, min, max) {
+    return Math.max(min, Math.min(max, value));
+  }
+
   function renderRitual(host, core) {
     var el = core.el;
     var copy = core.copy.ritual;
@@ -72,12 +102,19 @@
     }
 
     var drawnRow = el("div", { class: "ritual__drawn", "aria-hidden": "true" });
+    var rail = el("div", { class: "ritual__rail", "aria-hidden": "true" });
+    var railTicks = [];
+    for (var tickIndex = 0; tickIndex < total; tickIndex += 1) {
+      var tick = el("span", { class: "ritual__rail-tick" });
+      rail.append(tick);
+      railTicks.push(tick);
+    }
     var deckButton = el(
       "button",
-      { class: "ritual__deck", id: "ritual-deck", type: "button", "aria-label": copy.deckLabel },
+      { class: "ritual__deck", id: "ritual-deck", type: "button", "aria-label": copy.deckLabel + "，当前 0/" + total },
       stack
     );
-    var deckWrap = el("div", { class: "ritual__deck-wrap" }, deckButton, drawnRow, countLabel);
+    var deckWrap = el("div", { class: "ritual__deck-wrap" }, deckButton, rail, drawnRow, countLabel);
 
     var exitButton = el(
       "button",
@@ -88,6 +125,127 @@
     var topBar = el("header", { class: "ceremony__bar" }, exitButton, el("p", { class: "ceremony__kicker", text: spread.nameZh + " · " + total + " 张" }));
 
     var cta = el("button", { class: "btn ritual-cta ritual__cta", type: "button", text: copy.shuffleCta, on: { click: onPrimary } });
+
+    /* ---- 齿轮手势状态 ---- */
+    var drag = {
+      active: false,
+      pointerId: null,
+      startX: 0,
+      startY: 0,
+      anchorX: 0,
+      moved: false,
+      cancelled: false,
+      visualX: 0,
+      visualRot: 0,
+      baseX: 0,
+      baseRot: 0,
+      detentX: 0,
+      detentRot: 0,
+      armTimer: null,
+      nudgeTimer: null,
+      settleTimer: null,
+      suppressClick: false
+    };
+
+    function setDeckVisual(x, rot, scale) {
+      drag.visualX = x;
+      drag.visualRot = rot;
+      deckButton.dataset.dragX = String(Math.round(x));
+      deckButton.dataset.dragRot = String(Math.round(rot * 10) / 10);
+      if (reduce) {
+        deckButton.style.transform = "";
+        return;
+      }
+      deckButton.style.transform = "translateX(" + Math.round(x) + "px) rotate(" + (Math.round(rot * 10) / 10) + "deg)" + (scale ? " scale(" + scale + ")" : "");
+    }
+
+    function resetDeckVisual() {
+      drag.detentX = 0;
+      drag.detentRot = 0;
+      drag.baseX = 0;
+      drag.baseRot = 0;
+      deckButton.classList.remove("is-detent");
+      setDeckVisual(0, 0, 1);
+    }
+
+    function stopArmTimer() {
+      if (drag.armTimer) {
+        window.clearTimeout(drag.armTimer);
+        drag.armTimer = null;
+      }
+    }
+
+    function stopNudge() {
+      if (drag.nudgeTimer) {
+        window.clearTimeout(drag.nudgeTimer);
+        drag.nudgeTimer = null;
+      }
+    }
+
+    function clearDrag() {
+      drag.active = false;
+      drag.pointerId = null;
+      drag.moved = false;
+      drag.cancelled = false;
+      stopArmTimer();
+      stopNudge();
+      deckButton.classList.remove("is-pressed", "is-armed", "is-dragging");
+      if (drag.settleTimer) {
+        window.clearTimeout(drag.settleTimer);
+        drag.settleTimer = null;
+      }
+    }
+
+    function settle(onDone) {
+      deckButton.classList.remove("is-dragging", "is-pressed", "is-armed", "is-detent");
+      drag.detentX = 0;
+      drag.detentRot = 0;
+      stopArmTimer();
+      stopNudge();
+      if (reduce) {
+        resetDeckVisual();
+        if (onDone) onDone();
+        return;
+      }
+      deckButton.classList.add("is-settling");
+      setDeckVisual(0, 0, 1);
+      mark("gear:settle");
+      drag.settleTimer = window.setTimeout(function () {
+        drag.settleTimer = null;
+        deckButton.classList.remove("is-settling");
+        if (!disposed && onDone) onDone();
+      }, SNAP_BACK_MS);
+    }
+
+    function pulseRail(count, direction) {
+      var lit = railTicks[count - 1];
+      if (lit) {
+        lit.classList.add("is-lit");
+        lit.classList.add("is-pop");
+        window.setTimeout(function () {
+          lit.classList.remove("is-pop");
+        }, 160);
+      }
+      rail.dataset.lit = String(count);
+      if (!reduce) {
+        /* 过档顿挫：牌堆 4px / 1.2° 顿一下（80ms），顶牌同时探出 6px */
+        drag.detentX = (direction || 1) * DETENT_NUDGE_X;
+        drag.detentRot = (direction || 1) * DETENT_NUDGE_ROT;
+        deckButton.classList.add("is-detent");
+        setDeckVisual(drag.baseX + drag.detentX, drag.baseRot + drag.detentRot, PRESS_SCALE);
+        stopNudge();
+        drag.nudgeTimer = window.setTimeout(function () {
+          drag.nudgeTimer = null;
+          drag.detentX = 0;
+          drag.detentRot = 0;
+          deckButton.classList.remove("is-detent");
+          if (!disposed && drag.active) setDeckVisual(drag.baseX, drag.baseRot, PRESS_SCALE);
+          else resetDeckVisual();
+        }, DETENT_NUDGE_MS);
+      }
+      if (!reduce) vibrate(8);
+      mark("gear:detent", count);
+    }
 
     function setPhase(next) {
       phase = next;
@@ -110,6 +268,7 @@
 
     function updateCount() {
       countLabel.textContent = copy.drawCount.replace("{count}", String(drawnCount)).replace("{total}", String(total));
+      deckButton.setAttribute("aria-label", copy.deckLabel + "，当前 " + drawnCount + "/" + total);
     }
 
     function setDrawnDisabled(value) {
@@ -157,11 +316,14 @@
       }, timings.cut);
     }
 
-    function doDraw() {
-      if (phase !== "drawing" || drawnCount >= total) return;
+    function drawOne() {
+      if (phase !== "drawing" || drawnCount >= total) return false;
       var plannedCard = planned.cards[drawnCount];
       var card = core.resolveCard(plannedCard.cardId);
       var item = el("span", { class: "ritual__drawn-card" }, core.cardBack({ className: "ritual__drawn-back", eager: true }));
+      if (!reduce) {
+        item.style.transitionDelay = Math.min(240, drawnCount * CARD_STAGGER_MS) + "ms";
+      }
       drawnRow.append(item);
       window.requestAnimationFrame(function () {
         item.classList.add("is-in");
@@ -170,20 +332,19 @@
       updateCount();
       mark("draw", drawnCount);
       ceremony.classList.add("is-drawing");
-      core.announce(
-        core.copy.ritual.drawnAnnounce
-          .replace("{card}", card ? card.nameZh : "")
-          .replace("{orientation}", core.orientationLabel(plannedCard.orientation))
-      );
+      core.announce("已抽第 " + drawnCount + " 张。" + copy.drawnAnnounce.replace("{card}", card ? card.nameZh : "").replace("{orientation}", core.orientationLabel(plannedCard.orientation)));
       if (drawnCount === total) {
         setPhase("ready");
         setCta(copy.finishCta, false);
         setDrawnDisabled(true);
         guide.textContent = copy.ready;
+        resetDeckVisual();
+        if (!reduce) vibrate([12, 40, 12]);
         mark("draw:done");
       } else {
         setCta(copy.drawCta, false);
       }
+      return true;
     }
 
     function finish() {
@@ -205,14 +366,146 @@
     function onPrimary() {
       if (phase === "idle") startShuffle();
       else if (phase === "cutting") doCut();
-      else if (phase === "drawing") doDraw();
+      else if (phase === "drawing") drawOne();
       else if (phase === "ready") finish();
     }
 
-    deckButton.addEventListener("click", function () {
+    function cancelDrag() {
+      drag.cancelled = true;
+      drag.active = false;
+      deckButton.classList.remove("is-pressed", "is-armed", "is-dragging", "is-detent");
+      stopArmTimer();
+      resetDeckVisual();
+      mark("gear:cancel");
+    }
+
+    function onPointerDown(event) {
+      if (phase !== "drawing" || drawnCount >= total) return;
+      if (event.pointerType === "mouse" && event.button !== 0) return;
+      drag.active = true;
+      drag.pointerId = event.pointerId;
+      drag.startX = event.clientX;
+      drag.startY = event.clientY;
+      drag.anchorX = event.clientX;
+      drag.moved = false;
+      drag.cancelled = false;
+      drag.suppressClick = true;
+      drag.baseX = 0;
+      drag.baseRot = 0;
+      drag.detentX = 0;
+      drag.detentRot = 0;
+      deckButton.classList.remove("is-detent");
+      setDeckVisual(0, 0, PRESS_SCALE);
+      deckButton.classList.add("is-pressed");
+      mark("gear:press");
+      try {
+        deckButton.setPointerCapture(event.pointerId);
+      } catch (error) {
+        /* 某些浏览器不支持 capture，不影响点击/键盘路径 */
+      }
+      stopArmTimer();
+      drag.armTimer = window.setTimeout(function () {
+        drag.armTimer = null;
+        if (drag.active) deckButton.classList.add("is-armed");
+      }, ARM_MS);
+    }
+
+    function onPointerMove(event) {
+      if (!drag.active || event.pointerId !== drag.pointerId || drag.cancelled) return;
+      var dxTotal = event.clientX - drag.startX;
+      var dyTotal = event.clientY - drag.startY;
+      if (!drag.moved) {
+        if (Math.abs(dyTotal) > VERTICAL_CANCEL && Math.abs(dyTotal) > Math.abs(dxTotal)) {
+          cancelDrag();
+          return;
+        }
+        if (Math.abs(dxTotal) <= TAP_MAX) return;
+        drag.moved = true;
+        deckButton.classList.add("is-dragging");
+        mark("gear:drag");
+      }
+      var dx = event.clientX - drag.anchorX;
+      while (Math.abs(dx) >= DETENT_PX && phase === "drawing" && drawnCount < total) {
+        var direction = dx > 0 ? 1 : -1;
+        drag.anchorX += direction * DETENT_PX;
+        dx -= direction * DETENT_PX;
+        if (!drawOne()) break;
+        pulseRail(drawnCount, direction);
+      }
+      if (phase !== "drawing") {
+        resetDeckVisual();
+        event.preventDefault();
+        return;
+      }
+      drag.baseX = clamp(dx * DECK_FOLLOW, -DECK_MAX_SHIFT, DECK_MAX_SHIFT);
+      drag.baseRot = clamp(dx * DECK_ROTATION, -DECK_MAX_ROT, DECK_MAX_ROT);
+      setDeckVisual(drag.baseX + drag.detentX, drag.baseRot + drag.detentRot, PRESS_SCALE);
+      event.preventDefault();
+    }
+
+    function onPointerUp(event) {
+      if (!drag.active || event.pointerId !== drag.pointerId) return;
+      var dxTotal = event.clientX - drag.startX;
+      var dyTotal = event.clientY - drag.startY;
+      var cancelled = drag.cancelled;
+      var moved = drag.moved;
+      drag.active = false;
+      try {
+        deckButton.releasePointerCapture(event.pointerId);
+      } catch (error) {
+        /* 忽略 */
+      }
+      var tapDrawn = false;
+      if (!cancelled && !moved && Math.abs(dxTotal) <= TAP_MAX && Math.abs(dyTotal) <= VERTICAL_CANCEL) {
+        tapDrawn = drawOne();
+      }
+      drag.suppressClick = true;
+      window.setTimeout(function () {
+        drag.suppressClick = false;
+      }, 0);
+      settle();
+      mark("gear:up");
+      if (tapDrawn) mark("gear:tap");
+    }
+
+    function onPointerCancel() {
+      if (!drag.active) return;
+      cancelDrag();
+      clearDrag();
+      resetDeckVisual();
+    }
+
+    deckButton.addEventListener("pointerdown", onPointerDown);
+    deckButton.addEventListener("pointermove", onPointerMove);
+    deckButton.addEventListener("pointerup", onPointerUp);
+    deckButton.addEventListener("pointercancel", onPointerCancel);
+    deckButton.addEventListener("lostpointercapture", function () {
+      if (drag.active) {
+        cancelDrag();
+        clearDrag();
+        resetDeckVisual();
+      }
+    });
+
+    deckButton.addEventListener("keydown", function (event) {
+      if (event.key === "ArrowRight" && phase === "drawing" && drawnCount < total) {
+        event.preventDefault();
+        drawOne();
+      } else if ((event.key === "Enter" || event.key === " ") && phase === "drawing" && drawnCount < total) {
+        /* 键盘等价路径：明确处理 Enter / Space，避免不同浏览器的原生 click 差异 */
+        event.preventDefault();
+        drawOne();
+      }
+    });
+
+    deckButton.addEventListener("click", function (event) {
+      if (drag.suppressClick) {
+        drag.suppressClick = false;
+        return;
+      }
       if (phase === "idle") startShuffle();
       else if (phase === "cutting") doCut();
-      else if (phase === "drawing") doDraw();
+      else if (phase === "drawing" && event.detail === 0 && drawnCount < total) drawOne();
     });
 
     function confirmExit() {
@@ -253,6 +546,8 @@
 
     return function cleanup() {
       disposed = true;
+      clearDrag();
+      if (drag.settleTimer) window.clearTimeout(drag.settleTimer);
       timers.forEach(function (timer) {
         window.clearTimeout(timer);
       });
@@ -325,9 +620,24 @@
     var figures = [];
     var labels = [];
     var lines = [];
+    var peekables = [];
+    var peekBound = [];
 
     resolved.forEach(function (item, index) {
       var alt = item.card.nameZh + " · " + core.orientationLabel(item.drawn.orientation);
+      var note = null;
+      if (reading && Array.isArray(reading.cardNotes)) {
+        note = reading.cardNotes.filter(function (entry) { return entry.cardId === item.card.id; })[0] || null;
+        if (!note && item.drawn.position) {
+          note = reading.cardNotes.filter(function (entry) { return entry.positionKey === item.drawn.position.key; })[0] || null;
+        }
+      }
+      peekables.push({
+        cardId: item.card.id,
+        orientation: item.drawn.orientation,
+        positionLabel: item.drawn.position ? item.drawn.position.label : "",
+        noteText: note ? note.text : ""
+      });
       var back = el("img", { class: "reveal-card__back", src: "assets/card-back.svg", width: "1000", height: "1720", alt: "", "aria-hidden": "true", decoding: "async" });
       back.loading = "eager";
       back.classList.add("reveal-card__back");
@@ -364,6 +674,18 @@
       labels.push(label);
       lines.push(line);
     });
+
+    function enableCardPeek(index) {
+      if (peekBound[index]) return;
+      var figure = figures[index];
+      var payload = peekables[index];
+      if (!figure || !payload) return;
+      peekBound[index] = true;
+      figure.setAttribute("tabindex", "0");
+      figure.setAttribute("role", "button");
+      figure.setAttribute("aria-label", resolved[index].card.nameZh + " · " + core.orientationLabel(resolved[index].drawn.orientation) + "，打开牌面检视");
+      core.bindCardPeek(figure, payload);
+    }
 
     var cta = el(
       "a",
@@ -420,6 +742,7 @@
         figure.classList.add("is-flipped", "is-settled", "is-labeled", "is-instant");
         labels[index].hidden = false;
         lines[index].classList.add("is-full");
+        enableCardPeek(index);
       });
       ceremony.dataset.phase = "done";
       skipButton.disabled = true;
@@ -460,6 +783,7 @@
         schedule(function () {
           figures[index].classList.add("is-labeled");
           labels[index].hidden = false;
+          enableCardPeek(index);
           mark("label", index);
         }, offset.labelAt);
       });
@@ -481,6 +805,7 @@
           figures[index].classList.add("is-flipped", "is-settled", "is-labeled");
           labels[index].hidden = false;
           lines[index].classList.add("is-full");
+          enableCardPeek(index);
           mark("label", index);
         }, index * STAGGER_MS + 200);
       });
@@ -497,6 +822,7 @@
         figure.classList.add("is-flipped", "is-settled", "is-labeled", "is-instant");
         labels[index].hidden = false;
         lines[index].classList.add("is-full");
+        enableCardPeek(index);
       });
       ceremony.dataset.phase = "done";
       cta.hidden = false;
